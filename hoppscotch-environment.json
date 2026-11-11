@@ -1,0 +1,81 @@
+[
+  {
+    "v": 2,
+    "id": "splitstream-local-supabase",
+    "name": "SplitStream Local + Supabase",
+    "variables": [
+      {
+        "key": "base_url",
+        "initialValue": "http://localhost:8085",
+        "currentValue": "http://localhost:8085",
+        "secret": false
+      },
+      {
+        "key": "token",
+        "initialValue": "",
+        "currentValue": "",
+        "secret": false
+      },
+      {
+        "key": "refresh_token",
+        "initialValue": "",
+        "currentValue": "",
+        "secret": false
+      },
+      {
+        "key": "streamer_username",
+        "initialValue": "windah_gaming",
+        "currentValue": "windah_gaming",
+        "secret": false
+      },
+      {
+        "key": "streamer_id",
+        "initialValue": "33333333-3333-4333-8333-333333333333",
+        "currentValue": "33333333-3333-4333-8333-333333333333",
+        "secret": false
+      },
+      {
+        "key": "foundation_id",
+        "initialValue": "44444444-4444-4444-8444-444444444444",
+        "currentValue": "44444444-4444-4444-8444-444444444444",
+        "secret": false
+      },
+      {
+        "key": "campaign_id",
+        "initialValue": "660e8400-e29b-41d4-a716-446655440000",
+        "currentValue": "660e8400-e29b-41d4-a716-446655440000",
+        "secret": false
+      },
+      {
+        "key": "charity_session_id",
+        "initialValue": "550e8400-e29b-41d4-a716-446655440000",
+        "currentValue": "550e8400-e29b-41d4-a716-446655440000",
+        "secret": false
+      },
+      {
+        "key": "stream_key",
+        "initialValue": "990e8400-e29b-41d4-a716-446655440000",
+        "currentValue": "990e8400-e29b-41d4-a716-446655440000",
+        "secret": false
+      },
+      {
+        "key": "donation_link_code",
+        "initialValue": "windah-charity-sekolah",
+        "currentValue": "windah-charity-sekolah",
+        "secret": false
+      },
+      {
+        "key": "external_id",
+        "initialValue": "",
+        "currentValue": "",
+        "secret": false
+      },
+      {
+        "key": "xendit_callback_token",
+        "initialValue": "xnd_webhook_verification_token_2026",
+        "currentValue": "xnd_webhook_verification_token_2026",
+        "secret": false
+      }
+    ]
+  }
+]

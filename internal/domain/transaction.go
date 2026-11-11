@@ -130,15 +130,50 @@ type TaxRecapReport struct {
 	Transactions          []Transaction `json:"transactions"`
 }
 
+type TransparencyMedia struct {
+	ID           string `json:"id"`
+	MediaType    string `json:"media_type"`
+	Title        string `json:"title"`
+	Subtitle     string `json:"subtitle"`
+	FileURL      string `json:"file_url"`
+	FileSize     string `json:"file_size,omitempty"`
+	DocReference string `json:"doc_reference,omitempty"`
+	PreviewKind  string `json:"preview_kind,omitempty"`
+}
+
+type TransparencyFeedPost struct {
+	ID                string              `json:"id"`
+	FoundationID      string              `json:"foundation_id"`
+	FoundationName    string              `json:"foundation_name"`
+	FoundationHandle  string              `json:"foundation_handle"`
+	PUBKemensosNumber string              `json:"pub_kemensos_number"`
+	IsVerified        bool                `json:"is_verified"`
+	StreamerUsername  string              `json:"streamer_username"`
+	CampaignTitle     string              `json:"campaign_title"`
+	SessionTitle      string              `json:"session_title"`
+	Category          string              `json:"category"`
+	Amount            int64               `json:"amount"`
+	CollectedAmount   int64               `json:"collected_amount"`
+	TargetAmount      int64               `json:"target_amount"`
+	BankInfo          string              `json:"bank_info"`
+	DisbursementRef   string              `json:"disbursement_ref"`
+	Caption           string              `json:"caption"`
+	AuditReplyNote    string              `json:"audit_reply_note"`
+	Media             []TransparencyMedia `json:"media"`
+	CreatedAt         time.Time           `json:"created_at"`
+}
+
 type TransparencyReport struct {
 	Streamer         User                     `json:"streamer"`
 	Sessions         []StreamerCharitySession `json:"sessions"`
+	Foundations      []Foundation             `json:"foundations"`
 	CharityEscrowSum int64                    `json:"charity_escrow_sum"`
 	DisbursedSum     int64                    `json:"disbursed_sum"`
 	PendingEscrowSum int64                    `json:"pending_escrow_sum"`
 	CharityDonations []Transaction            `json:"charity_donations"`
 	Disbursements    []Payout                 `json:"disbursements"`
 	LedgerEntries    []LedgerEntry            `json:"ledger_entries"`
+	FeedPosts        []TransparencyFeedPost   `json:"feed_posts"`
 }
 
 type Repository interface {
@@ -149,6 +184,8 @@ type Repository interface {
 	CreateUser(ctx context.Context, u *User) error
 	UpdateUserVerification(ctx context.Context, userID string, verified bool, xenditSubID string) error
 	UpdateStreamerMilestone(ctx context.Context, userID, title string, target int64) error
+	UpdateUserPassword(ctx context.Context, userID, passwordHash string) error
+	RotateUserStreamKey(ctx context.Context, userID string) (string, error)
 	ListUsers(ctx context.Context) ([]User, error)
 
 	CreateFoundation(ctx context.Context, f *Foundation) error
@@ -181,4 +218,12 @@ type Repository interface {
 	GetDualLeaderboards(ctx context.Context, streamerID string) (personal []LeaderboardEntry, charity []LeaderboardEntry, err error)
 	CreatePayout(ctx context.Context, p *Payout) error
 	ListPayouts(ctx context.Context, ownerID string) ([]Payout, error)
+
+	CreateDonationLink(ctx context.Context, link *DonationLink) error
+	GetDonationLinkByCode(ctx context.Context, code string) (*DonationLink, error)
+	ListDonationLinksByStreamer(ctx context.Context, streamerID string) ([]DonationLink, error)
+	ToggleDonationLink(ctx context.Context, linkID, streamerID string, isActive bool) (*DonationLink, error)
+
+	ListTransparencyPosts(ctx context.Context, streamerUsername string) ([]TransparencyFeedPost, error)
+	CreateTransparencyPost(ctx context.Context, post *TransparencyFeedPost) error
 }

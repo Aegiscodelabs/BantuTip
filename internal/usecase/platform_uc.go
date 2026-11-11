@@ -286,34 +286,60 @@ func (uc *PlatformUsecase) GetStreamerTaxRecap(ctx context.Context, username str
 }
 
 func (uc *PlatformUsecase) GetPublicTransparencyReport(ctx context.Context, username string) (*domain.TransparencyReport, error) {
-	u, err := uc.repo.GetUserByUsername(ctx, username)
-	if err != nil {
-		return nil, err
+	cleaned := strings.TrimSpace(username)
+	var primaryUser domain.User
+	if cleaned != "" && !strings.EqualFold(cleaned, "all") && !strings.EqualFold(cleaned, "global") {
+		u, err := uc.repo.GetUserByUsername(ctx, cleaned)
+		if err != nil {
+			return nil, err
+		}
+		primaryUser = *u
+	} else {
+		primaryUser = domain.User{
+			Username: "all",
+			Role:     domain.RoleStreamer,
+		}
 	}
-	sessions, _ := uc.repo.ListSessionsByStreamer(ctx, u.ID)
-	txs, _ := uc.repo.ListTransactionsByStreamer(ctx, u.ID)
 
+	allUsers, _ := uc.repo.ListUsers(ctx)
+	var sessions []domain.StreamerCharitySession
 	var charityTxs []domain.Transaction
 	var totalCharityNet int64
 	foundationIDs := make(map[string]bool)
 
-	for _, s := range sessions {
-		if s.Campaign != nil {
-			foundationIDs[s.Campaign.FoundationID] = true
+	for _, usr := range allUsers {
+		if usr.Role != domain.RoleStreamer {
+			continue
+		}
+		usrSessions, _ := uc.repo.ListSessionsByStreamer(ctx, usr.ID)
+		for _, s := range usrSessions {
+			if s.Campaign != nil {
+				foundationIDs[s.Campaign.FoundationID] = true
+			}
+			sessions = append(sessions, s)
+		}
+
+		usrTxs, _ := uc.repo.ListTransactionsByStreamer(ctx, usr.ID)
+		for _, tx := range usrTxs {
+			if tx.Status != domain.TxStatusPaid {
+				continue
+			}
+			for _, a := range tx.Allocations {
+				if a.AllocationTarget == domain.TargetCharity && a.GrossAmount > 0 {
+					totalCharityNet += a.NetAmount
+					charityTxs = append(charityTxs, tx)
+					break
+				}
+			}
 		}
 	}
 
-	for _, tx := range txs {
-		if tx.Status != domain.TxStatusPaid {
-			continue
-		}
-		for _, a := range tx.Allocations {
-			if a.AllocationTarget == domain.TargetCharity && a.GrossAmount > 0 {
-				totalCharityNet += a.NetAmount
-				charityTxs = append(charityTxs, tx)
-				break
-			}
-		}
+	foundationsList, _ := uc.repo.ListFoundations(ctx)
+	if foundationsList == nil {
+		foundationsList = []domain.Foundation{}
+	}
+	for _, f := range foundationsList {
+		foundationIDs[f.ID] = true
 	}
 
 	var allDisbursements []domain.Payout
@@ -354,14 +380,38 @@ func (uc *PlatformUsecase) GetPublicTransparencyReport(ctx context.Context, user
 		allLedger = []domain.LedgerEntry{}
 	}
 
+	// Ambil seluruh utas transparansi dari semua streamer di platform
+	feedPosts, _ := uc.repo.ListTransparencyPosts(ctx, "")
+	if feedPosts == nil {
+		feedPosts = []domain.TransparencyFeedPost{}
+	}
+
+	var postCollectedSum int64
+	seenCampaign := make(map[string]bool)
+	for _, post := range feedPosts {
+		if post.Category == "DISBURSEMENT" || post.Category == "FIELD_REPORT" {
+			disbursedSum += post.Amount
+		}
+		if post.CampaignTitle != "" && !seenCampaign[post.CampaignTitle] {
+			seenCampaign[post.CampaignTitle] = true
+			postCollectedSum += post.CollectedAmount
+		}
+	}
+	totalCharityNet += postCollectedSum
+	if totalCharityNet > disbursedSum && pendingEscrowSum == 0 {
+		pendingEscrowSum = totalCharityNet - disbursedSum
+	}
+
 	return &domain.TransparencyReport{
-		Streamer:         *u,
+		Streamer:         primaryUser,
 		Sessions:         sessions,
+		Foundations:      foundationsList,
 		CharityEscrowSum: totalCharityNet,
 		DisbursedSum:     disbursedSum,
 		PendingEscrowSum: pendingEscrowSum,
 		CharityDonations: charityTxs,
 		Disbursements:    allDisbursements,
 		LedgerEntries:    allLedger,
+		FeedPosts:        feedPosts,
 	}, nil
 }

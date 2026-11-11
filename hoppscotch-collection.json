@@ -1,0 +1,941 @@
+[
+  {
+    "v": 6,
+    "name": "SplitStream (BantuTip) API v1.0",
+    "folders": [
+      {
+        "v": 6,
+        "name": "01. Health",
+        "folders": [],
+        "requests": [
+          {
+            "v": "6",
+            "name": "1. Cek status server & koneksi database Supabase",
+            "method": "GET",
+            "endpoint": "http://localhost:8085/api/v1/health",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "requestVariables": []
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "headers": []
+      },
+      {
+        "v": 6,
+        "name": "02. Auth",
+        "folders": [],
+        "requests": [
+          {
+            "v": "6",
+            "name": "1. Registrasi pengguna baru (USER, STREAMER, atau FOUNDATION_ADMIN)",
+            "method": "POST",
+            "endpoint": "http://localhost:8085/api/v1/auth/register",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "const res = pw.response.body;\nif (res && res.data && res.data.token) {\n  pw.env.set(\"token\", res.data.token);\n  pw.env.set(\"refresh_token\", res.data.refresh_token || \"\");\n}",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"username\": \"kreator_baru\",\n  \"email\": \"kreator_baru@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"STREAMER\",\n  \"personal_milestone_title\": \"Target Kamera Streaming Baru\",\n  \"personal_target_amount\": 10000000\n}"
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "2. Login dengan username atau email (Contoh akun Streamer)",
+            "method": "POST",
+            "endpoint": "http://localhost:8085/api/v1/auth/login",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "const res = pw.response.body;\nif (res && res.data && res.data.token) {\n  pw.env.set(\"token\", res.data.token);\n  pw.env.set(\"refresh_token\", res.data.refresh_token || \"\");\n}",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"username\": \"windah_gaming\",\n  \"password\": \"streamer123\"\n}"
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "3. Ambil profil pengguna yang sedang login beserta klaim JWT",
+            "method": "GET",
+            "endpoint": "http://localhost:8085/api/v1/auth/me",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "bearer",
+              "token": "<<token>>",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "4. Perbarui pasangan Access Token dan Refresh Token",
+            "method": "POST",
+            "endpoint": "http://localhost:8085/api/v1/auth/refresh",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "const res = pw.response.body;\nif (res && res.data && res.data.token) {\n  pw.env.set(\"token\", res.data.token);\n  pw.env.set(\"refresh_token\", res.data.refresh_token || \"\");\n}",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"refresh_token\": \"<<refresh_token>>\"\n}"
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "5. Ganti password akun yang sedang login",
+            "method": "POST",
+            "endpoint": "http://localhost:8085/api/v1/auth/change-password",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "bearer",
+              "token": "<<token>>",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"current_password\": \"streamer123\",\n  \"new_password\": \"streamer123\"\n}"
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "6. Rotasi OBS Stream Key streamer",
+            "method": "POST",
+            "endpoint": "http://localhost:8085/api/v1/auth/rotate-stream-key",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "bearer",
+              "token": "<<token>>",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"user_id\": \"33333333-3333-4333-8333-333333333333\"\n}"
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "7. Logout dan cabut sesi token JWT",
+            "method": "POST",
+            "endpoint": "http://localhost:8085/api/v1/auth/logout",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "bearer",
+              "token": "<<token>>",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"refresh_token\": \"\"\n}"
+            },
+            "requestVariables": []
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "headers": []
+      },
+      {
+        "v": 6,
+        "name": "03. Users & Donors",
+        "folders": [],
+        "requests": [
+          {
+            "v": "6",
+            "name": "1. Daftar seluruh pengguna terdaftar",
+            "method": "GET",
+            "endpoint": "http://localhost:8085/api/v1/users",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "2. Riwayat transaksi donasi berdasarkan email donatur",
+            "method": "GET",
+            "endpoint": "http://localhost:8085/api/v1/donor/history",
+            "params": [
+              {
+                "key": "email",
+                "value": "budi@example.com",
+                "active": true
+              }
+            ],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "requestVariables": []
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "headers": []
+      },
+      {
+        "v": 6,
+        "name": "04. Checkout & Webhooks",
+        "folders": [],
+        "requests": [
+          {
+            "v": "6",
+            "name": "1. Preview simulasi perhitungan Split Payment",
+            "method": "POST",
+            "endpoint": "http://localhost:8085/api/v1/checkout/preview",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"streamer_username\": \"windah_gaming\",\n  \"charity_session_id\": \"550e8400-e29b-41d4-a716-446655440000\",\n  \"donor_name\": \"Budi Santoso\",\n  \"donor_email\": \"budi@example.com\",\n  \"message\": \"Semangat bang streamnya!\",\n  \"streamer_amount\": 50000,\n  \"charity_amount\": 100000,\n  \"platform_tip_amount\": 5000,\n  \"cover_pg_fee\": true,\n  \"payment_method\": \"QRIS\"\n}"
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "2. Buat tagihan donasi QRIS dengan Xendit Split Rule",
+            "method": "POST",
+            "endpoint": "http://localhost:8085/api/v1/checkout",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "const res = pw.response.body;\nif (res && res.data && res.data.external_id) {\n  pw.env.set(\"external_id\", res.data.external_id);\n}",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"streamer_username\": \"windah_gaming\",\n  \"charity_session_id\": \"550e8400-e29b-41d4-a716-446655440000\",\n  \"donor_name\": \"Budi Santoso\",\n  \"donor_email\": \"budi@example.com\",\n  \"message\": \"Semangat bang streamnya, semoga berkah untuk adik-adik di sana!\",\n  \"streamer_amount\": 50000,\n  \"charity_amount\": 100000,\n  \"platform_tip_amount\": 5000,\n  \"cover_pg_fee\": true,\n  \"payment_method\": \"QRIS\"\n}"
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "3. Simulasikan pelunasan tagihan QRIS (gunakan external_id dari Checkout)",
+            "method": "POST",
+            "endpoint": "http://localhost:8085/api/v1/sandbox/simulate-payment",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"external_id\": \"<<external_id>>\"\n}"
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "4. Callback Webhook Xendit langsung (dengan header x-callback-token)",
+            "method": "POST",
+            "endpoint": "http://localhost:8085/api/v1/webhooks/xendit",
+            "params": [],
+            "headers": [
+              {
+                "key": "x-callback-token",
+                "value": "xnd_webhook_verification_token_2026",
+                "active": true
+              }
+            ],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"id\": \"qr_xendit_invoice_001\",\n  \"external_id\": \"<<external_id>>\",\n  \"status\": \"PAID\",\n  \"amount\": 156085,\n  \"paid_at\": \"2026-11-11T09:30:00Z\"\n}"
+            },
+            "requestVariables": []
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "headers": []
+      },
+      {
+        "v": 6,
+        "name": "05. Streamers",
+        "folders": [],
+        "requests": [
+          {
+            "v": "6",
+            "name": "1. Profil publik streamer beserta sesi aktif dan dual leaderboard",
+            "method": "GET",
+            "endpoint": "http://localhost:8085/api/v1/streamers/windah_gaming",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "2. Data dasbor internal streamer (Butuh Token STREAMER / SUPER_ADMIN)",
+            "method": "GET",
+            "endpoint": "http://localhost:8085/api/v1/streamers/windah_gaming/dashboard",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "bearer",
+              "token": "<<token>>",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "3. Ubah judul dan target milestone pribadi streamer",
+            "method": "PATCH",
+            "endpoint": "http://localhost:8085/api/v1/streamers/windah_gaming/milestone",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "bearer",
+              "token": "<<token>>",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"personal_milestone_title\": \"Upgrade PC Streaming & Audio Studio\",\n  \"personal_target_amount\": 18000000\n}"
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "4. Rekapitulasi pajak penghasilan (SPT PPh) kreator",
+            "method": "GET",
+            "endpoint": "http://localhost:8085/api/v1/streamers/windah_gaming/tax-recap",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "requestVariables": []
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "headers": []
+      },
+      {
+        "v": 6,
+        "name": "06. Transparency",
+        "folders": [],
+        "requests": [
+          {
+            "v": "6",
+            "name": "1. Laporan transparansi publik global seluruh platform",
+            "method": "GET",
+            "endpoint": "http://localhost:8085/api/v1/transparency",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "2. Laporan transparansi publik untuk streamer tertentu",
+            "method": "GET",
+            "endpoint": "http://localhost:8085/api/v1/transparency/windah_gaming",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "3. Buat pos laporan transparansi penyaluran dana amal",
+            "method": "POST",
+            "endpoint": "http://localhost:8085/api/v1/transparency/posts",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "bearer",
+              "token": "<<token>>",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"foundation_id\": \"44444444-4444-4444-8444-444444444444\",\n  \"foundation_name\": \"Yayasan Pendidikan Anak Nusantara\",\n  \"foundation_handle\": \"pendidikan_nusantara\",\n  \"pub_kemensos_number\": \"PUB-KEMENSOS/312/2026\",\n  \"is_verified\": true,\n  \"streamer_username\": \"windah_gaming\",\n  \"campaign_title\": \"Renovasi Ruang Kelas & Buku Bacaan Sekolah Pelosok\",\n  \"session_title\": \"24 Jam Marathon Charity Stream Bangun Sekolah Pelosok\",\n  \"category\": \"DISBURSEMENT\",\n  \"amount\": 15000000,\n  \"collected_amount\": 30000000,\n  \"target_amount\": 50000000,\n  \"bank_info\": \"BRI 012301002938301 a.n. YAYASAN PENDIDIKAN ANAK NUSANTARA\",\n  \"disbursement_ref\": \"disb_xnd_ypan_20261111_01\",\n  \"caption\": \"Penyaluran tahap kedua untuk pembelian meja dan kursi belajar telah diterima di lokasi sekolah.\"\n}"
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "4. Buat pos laporan transparansi untuk streamer tertentu",
+            "method": "POST",
+            "endpoint": "http://localhost:8085/api/v1/transparency/windah_gaming/posts",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "bearer",
+              "token": "<<token>>",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"foundation_id\": \"44444444-4444-4444-8444-444444444444\",\n  \"foundation_name\": \"Yayasan Pendidikan Anak Nusantara\",\n  \"foundation_handle\": \"pendidikan_nusantara\",\n  \"pub_kemensos_number\": \"PUB-KEMENSOS/312/2026\",\n  \"is_verified\": true,\n  \"streamer_username\": \"windah_gaming\",\n  \"campaign_title\": \"Renovasi Ruang Kelas & Buku Bacaan Sekolah Pelosok\",\n  \"session_title\": \"24 Jam Marathon Charity Stream Bangun Sekolah Pelosok\",\n  \"category\": \"DISBURSEMENT\",\n  \"amount\": 15000000,\n  \"collected_amount\": 30000000,\n  \"target_amount\": 50000000,\n  \"bank_info\": \"BRI 012301002938301 a.n. YAYASAN PENDIDIKAN ANAK NUSANTARA\",\n  \"disbursement_ref\": \"disb_xnd_ypan_20261111_01\",\n  \"caption\": \"Penyaluran tahap kedua untuk pembelian meja dan kursi belajar telah diterima di lokasi sekolah.\"\n}"
+            },
+            "requestVariables": []
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "headers": []
+      },
+      {
+        "v": 6,
+        "name": "07. Donation Links",
+        "folders": [],
+        "requests": [
+          {
+            "v": "6",
+            "name": "1. Daftar custom link donasi",
+            "method": "GET",
+            "endpoint": "http://localhost:8085/api/v1/donation-links",
+            "params": [
+              {
+                "key": "username",
+                "value": "windah_gaming",
+                "active": true
+              }
+            ],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "3. Buat custom link donasi baru (Butuh Token STREAMER / SUPER_ADMIN)",
+            "method": "POST",
+            "endpoint": "http://localhost:8085/api/v1/donation-links",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "bearer",
+              "token": "<<token>>",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"code\": \"windah-mabar-amal\",\n  \"charity_session_id\": \"550e8400-e29b-41d4-a716-446655440000\",\n  \"title\": \"Mabar Amal Spesial Akhir Pekan\",\n  \"welcome_message\": \"Terima kasih sudah berdonasi untuk adik-adik sekolah pelosok!\",\n  \"default_mode\": \"HYBRID_SPLIT\",\n  \"default_streamer_amount\": 25000,\n  \"default_charity_amount\": 75000\n}"
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "2. Ambil detail custom link donasi aktif berdasarkan kode slug",
+            "method": "GET",
+            "endpoint": "http://localhost:8085/api/v1/donation-links/windah-charity-sekolah",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "4. Aktifkan / nonaktifkan custom link donasi",
+            "method": "PATCH",
+            "endpoint": "http://localhost:8085/api/v1/donation-links/880e8400-e29b-41d4-a716-446655440000/toggle",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "bearer",
+              "token": "<<token>>",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"is_active\": true\n}"
+            },
+            "requestVariables": []
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "headers": []
+      },
+      {
+        "v": 6,
+        "name": "08. Foundations & Campaigns",
+        "folders": [],
+        "requests": [
+          {
+            "v": "6",
+            "name": "1. Daftar seluruh mitra yayasan",
+            "method": "GET",
+            "endpoint": "http://localhost:8085/api/v1/foundations",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "2. Daftarkan mitra yayasan baru (Butuh Token FOUNDATION_ADMIN / SUPER_ADMIN)",
+            "method": "POST",
+            "endpoint": "http://localhost:8085/api/v1/foundations",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "bearer",
+              "token": "<<token>>",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"name\": \"Yayasan Harapan Cerdas Indonesia\",\n  \"pub_kemensos_number\": \"PUB-KEMENSOS/777/2026\",\n  \"bank_code\": \"MANDIRI\",\n  \"bank_account_number\": \"1300012345678\",\n  \"bank_account_holder\": \"YAYASAN HARAPAN CERDAS INDONESIA\"\n}"
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "3. Verifikasi legalitas yayasan & buat Xendit Sub-Account (Butuh Token SUPER_ADMIN)",
+            "method": "PATCH",
+            "endpoint": "http://localhost:8085/api/v1/admin/foundations/44444444-4444-4444-8444-444444444444/verify",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "bearer",
+              "token": "<<token>>",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"is_verified\": true\n}"
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "4. Verifikasi KYC streamer & buat Xendit Sub-Account (Butuh Token SUPER_ADMIN)",
+            "method": "PATCH",
+            "endpoint": "http://localhost:8085/api/v1/admin/streamers/33333333-3333-4333-8333-333333333333/verify",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "bearer",
+              "token": "<<token>>",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"is_kyc_verified\": true\n}"
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "5. Daftar seluruh kampanye induk amal",
+            "method": "GET",
+            "endpoint": "http://localhost:8085/api/v1/campaigns",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "6. Buat kampanye induk amal baru (Butuh Token FOUNDATION_ADMIN / SUPER_ADMIN)",
+            "method": "POST",
+            "endpoint": "http://localhost:8085/api/v1/campaigns",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "bearer",
+              "token": "<<token>>",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"foundation_id\": \"44444444-4444-4444-8444-444444444444\",\n  \"title\": \"Pengadaan Perpustakaan Digital 20 Desa\",\n  \"slug\": \"perpustakaan-digital-20-desa\",\n  \"target_amount\": 75000000,\n  \"end_date\": \"2027-03-01T00:00:00Z\"\n}"
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "7. Buka sesi sub-kampanye amal streamer (Butuh Token STREAMER / SUPER_ADMIN)",
+            "method": "POST",
+            "endpoint": "http://localhost:8085/api/v1/sessions",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "bearer",
+              "token": "<<token>>",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"streamer_id\": \"33333333-3333-4333-8333-333333333333\",\n  \"campaign_id\": \"660e8400-e29b-41d4-a716-446655440000\",\n  \"session_title\": \"Live Charity Marathon Bangun Sekolah Pelosok\",\n  \"session_target_amount\": 50000000\n}"
+            },
+            "requestVariables": []
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "headers": []
+      },
+      {
+        "v": 6,
+        "name": "09. Wallets, Ledger & Payouts",
+        "folders": [],
+        "requests": [
+          {
+            "v": "6",
+            "name": "1. Daftar seluruh dompet Dual-Ledger",
+            "method": "GET",
+            "endpoint": "http://localhost:8085/api/v1/wallets",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "2. Daftar mutasi buku besar immutable (Ledger Entries)",
+            "method": "GET",
+            "endpoint": "http://localhost:8085/api/v1/ledger",
+            "params": [
+              {
+                "key": "wallet_id",
+                "value": "",
+                "active": false
+              }
+            ],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "3. Daftar riwayat penarikan saldo dan pencairan dana escrow",
+            "method": "GET",
+            "endpoint": "http://localhost:8085/api/v1/payouts",
+            "params": [
+              {
+                "key": "owner_id",
+                "value": "33333333-3333-4333-8333-333333333333",
+                "active": true
+              }
+            ],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "4. Cairkan dana dompet ke rekening bank via Xendit Disbursement",
+            "method": "POST",
+            "endpoint": "http://localhost:8085/api/v1/payouts",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "bearer",
+              "token": "<<token>>",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"owner_id\": \"33333333-3333-4333-8333-333333333333\",\n  \"payout_type\": \"STREAMER_WITHDRAWAL\",\n  \"amount\": 25000,\n  \"bank_code\": \"BCA\",\n  \"bank_account_number\": \"1234567890\",\n  \"bank_account_holder\": \"WINDAH BASUDARA\",\n  \"notes\": \"Penarikan saldo tip pribadi\"\n}"
+            },
+            "requestVariables": []
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "headers": []
+      },
+      {
+        "v": 6,
+        "name": "10. OBS Overlay",
+        "folders": [],
+        "requests": [
+          {
+            "v": "6",
+            "name": "1. Ambil state awal OBS Browser Source berdasarkan stream_key",
+            "method": "GET",
+            "endpoint": "http://localhost:8085/api/v1/overlay/990e8400-e29b-41d4-a716-446655440000/state",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "2. Ambil hingga 50 event alert terakhir di memori hub",
+            "method": "GET",
+            "endpoint": "http://localhost:8085/api/v1/overlay/990e8400-e29b-41d4-a716-446655440000/events",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": null,
+              "body": null
+            },
+            "requestVariables": []
+          },
+          {
+            "v": "6",
+            "name": "3. Picu pengiriman simulasi alert donasi ke WebSocket OBS",
+            "method": "POST",
+            "endpoint": "http://localhost:8085/api/v1/overlay/990e8400-e29b-41d4-a716-446655440000/test-alert",
+            "params": [],
+            "headers": [],
+            "preRequestScript": "",
+            "testScript": "",
+            "auth": {
+              "authType": "none",
+              "authActive": true
+            },
+            "body": {
+              "contentType": "application/json",
+              "body": "{\n  \"donation_category\": \"HYBRID_SPLIT\",\n  \"donor_name\": \"Penonton Hoppscotch\",\n  \"message\": \"Tes alert OBS langsung dari Hoppscotch!\",\n  \"streamer_tip\": 50000,\n  \"charity_donation\": 100000\n}"
+            },
+            "requestVariables": []
+          }
+        ],
+        "auth": {
+          "authType": "inherit",
+          "authActive": true
+        },
+        "headers": []
+      }
+    ],
+    "requests": [],
+    "auth": {
+      "authType": "bearer",
+      "token": "<<token>>",
+      "authActive": true
+    },
+    "headers": []
+  }
+]

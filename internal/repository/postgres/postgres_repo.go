@@ -3,9 +3,15 @@ package postgres
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
+	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/stdlib"
 
 	"saas-charity-stream/internal/domain"
 )
@@ -18,13 +24,100 @@ func NewPostgresRepository(db *sql.DB) *PostgresRepository {
 	return &PostgresRepository{db: db}
 }
 
+// OpenSupabaseDB opens a PostgreSQL connection pool configured with SimpleProtocol
+// so it works with both Supabase Transaction Pooler (port 6543) and Session/Direct (port 5432).
+func OpenSupabaseDB(databaseURL string) (*sql.DB, error) {
+	connConfig, err := pgx.ParseConfig(strings.TrimSpace(databaseURL))
+	if err != nil {
+		return nil, fmt.Errorf("konfigurasi DATABASE_URL tidak valid: %w", err)
+	}
+	connConfig.DefaultQueryExecMode = pgx.QueryExecModeSimpleProtocol
+
+	db := stdlib.OpenDB(*connConfig)
+	db.SetMaxOpenConns(15)
+	db.SetMaxIdleConns(5)
+	db.SetConnMaxLifetime(30 * time.Minute)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := db.PingContext(ctx); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("gagal terhubung ke database Supabase/PostgreSQL: %w", err)
+	}
+	return db, nil
+}
+
+func (r *PostgresRepository) Migrate(ctx context.Context, schemaFilePath string) error {
+	sqlBytes, err := os.ReadFile(schemaFilePath)
+	if err != nil {
+		return fmt.Errorf("gagal membaca file migrasi %s: %w", schemaFilePath, err)
+	}
+	if _, err := r.db.ExecContext(ctx, string(sqlBytes)); err != nil {
+		return fmt.Errorf("gagal menjalankan migrasi skema database: %w", err)
+	}
+	return nil
+}
+
+func (r *PostgresRepository) SeedInitialDataIfEmpty(ctx context.Context) error {
+	var count int
+	if err := r.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM users`).Scan(&count); err != nil {
+		return err
+	}
+	if count > 0 {
+		return nil
+	}
+
+	mem := NewMemoryStoreRepository()
+
+	for _, u := range mem.users {
+		uCopy := *u
+		_ = r.CreateUser(ctx, &uCopy)
+	}
+	for _, f := range mem.foundations {
+		fCopy := *f
+		_ = r.CreateFoundation(ctx, &fCopy)
+		_, _ = r.EnsureWallet(ctx, fCopy.ID, domain.WalletCharityEscrow)
+	}
+	for _, u := range mem.users {
+		if u.Role == domain.RoleStreamer {
+			_, _ = r.EnsureWallet(ctx, u.ID, domain.WalletStreamerPersonal)
+		} else if u.Role == domain.RoleSuperAdmin {
+			_, _ = r.EnsureWallet(ctx, u.ID, domain.WalletPlatformRevenue)
+		}
+	}
+	for _, c := range mem.campaigns {
+		cCopy := *c
+		_ = r.CreateCampaign(ctx, &cCopy)
+	}
+	for _, s := range mem.sessions {
+		sCopy := *s
+		_ = r.CreateCharitySession(ctx, &sCopy)
+	}
+	for _, dl := range mem.donationLinks {
+		dlCopy := *dl
+		_ = r.CreateDonationLink(ctx, &dlCopy)
+	}
+	for i := len(mem.transparencyPosts) - 1; i >= 0; i-- {
+		postCopy := mem.transparencyPosts[i]
+		_ = r.CreateTransparencyPost(ctx, &postCopy)
+	}
+	return nil
+}
+
 func (r *PostgresRepository) GetUserByUsername(ctx context.Context, username string) (*domain.User, error) {
 	row := r.db.QueryRowContext(ctx, `
 		SELECT id, username, email, password_hash, role, is_kyc_verified,
 		       personal_milestone_title, personal_target_amount, personal_collected_amount,
 		       COALESCE(xendit_for_user_id, ''), obs_stream_key, created_at, updated_at
-		FROM users WHERE username = $1`, username)
-	return scanUser(row)
+		FROM users WHERE LOWER(username) = LOWER($1)`, username)
+	u, err := scanUser(row)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errors.New("pengguna tidak ditemukan")
+		}
+		return nil, err
+	}
+	return u, nil
 }
 
 func (r *PostgresRepository) GetUserByEmail(ctx context.Context, email string) (*domain.User, error) {
@@ -32,8 +125,15 @@ func (r *PostgresRepository) GetUserByEmail(ctx context.Context, email string) (
 		SELECT id, username, email, password_hash, role, is_kyc_verified,
 		       personal_milestone_title, personal_target_amount, personal_collected_amount,
 		       COALESCE(xendit_for_user_id, ''), obs_stream_key, created_at, updated_at
-		FROM users WHERE email = $1`, email)
-	return scanUser(row)
+		FROM users WHERE LOWER(email) = LOWER($1)`, email)
+	u, err := scanUser(row)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errors.New("pengguna tidak ditemukan")
+		}
+		return nil, err
+	}
+	return u, nil
 }
 
 func (r *PostgresRepository) GetUserByID(ctx context.Context, id string) (*domain.User, error) {
@@ -42,7 +142,14 @@ func (r *PostgresRepository) GetUserByID(ctx context.Context, id string) (*domai
 		       personal_milestone_title, personal_target_amount, personal_collected_amount,
 		       COALESCE(xendit_for_user_id, ''), obs_stream_key, created_at, updated_at
 		FROM users WHERE id = $1`, id)
-	return scanUser(row)
+	u, err := scanUser(row)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errors.New("pengguna tidak ditemukan")
+		}
+		return nil, err
+	}
+	return u, nil
 }
 
 func (r *PostgresRepository) GetUserByStreamKey(ctx context.Context, streamKey string) (*domain.User, error) {
@@ -50,8 +157,15 @@ func (r *PostgresRepository) GetUserByStreamKey(ctx context.Context, streamKey s
 		SELECT id, username, email, password_hash, role, is_kyc_verified,
 		       personal_milestone_title, personal_target_amount, personal_collected_amount,
 		       COALESCE(xendit_for_user_id, ''), obs_stream_key, created_at, updated_at
-		FROM users WHERE obs_stream_key::text = $1`, streamKey)
-	return scanUser(row)
+		FROM users WHERE LOWER(obs_stream_key::text) = LOWER($1)`, streamKey)
+	u, err := scanUser(row)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errors.New("stream key tidak ditemukan")
+		}
+		return nil, err
+	}
+	return u, nil
 }
 
 func scanUser(row *sql.Row) (*domain.User, error) {
@@ -68,17 +182,24 @@ func scanUser(row *sql.Row) (*domain.User, error) {
 }
 
 func (r *PostgresRepository) CreateUser(ctx context.Context, u *domain.User) error {
+	if existing, _ := r.GetUserByUsername(ctx, u.Username); existing != nil {
+		return errors.New("username sudah terdaftar")
+	}
+	if existing, _ := r.GetUserByEmail(ctx, u.Email); existing != nil {
+		return errors.New("email sudah terdaftar")
+	}
 	if u.PersonalMilestoneTitle == "" {
 		u.PersonalMilestoneTitle = "Target Dukungan Kreator"
 	}
 	if u.PersonalTargetAmount <= 0 {
 		u.PersonalTargetAmount = 10000000
 	}
+	u.PasswordHash = domain.MustHashPassword(u.PasswordHash)
 	return r.db.QueryRowContext(ctx, `
 		INSERT INTO users (id, username, email, password_hash, role, is_kyc_verified,
 		                   personal_milestone_title, personal_target_amount, personal_collected_amount,
 		                   xendit_for_user_id, obs_stream_key)
-		VALUES (COALESCE(NULLIF($1, '')::uuid, uuid_generate_v4()), $2, $3, $4, $5, $6, $7, $8, $9, NULLIF($10, ''), COALESCE(NULLIF($11, '')::uuid, uuid_generate_v4()))
+		VALUES (COALESCE(NULLIF($1, '')::uuid, gen_random_uuid()), $2, $3, $4, $5, $6, $7, $8, $9, NULLIF($10, ''), COALESCE(NULLIF($11, '')::uuid, gen_random_uuid()))
 		RETURNING id, obs_stream_key, created_at, updated_at
 	`, u.ID, u.Username, u.Email, u.PasswordHash, u.Role, u.IsKYCVerified,
 		u.PersonalMilestoneTitle, u.PersonalTargetAmount, u.PersonalCollectedAmount,
@@ -86,17 +207,57 @@ func (r *PostgresRepository) CreateUser(ctx context.Context, u *domain.User) err
 }
 
 func (r *PostgresRepository) UpdateUserVerification(ctx context.Context, userID string, verified bool, xenditSubID string) error {
-	_, err := r.db.ExecContext(ctx, `
-		UPDATE users SET is_kyc_verified = $1, xendit_for_user_id = $2, updated_at = NOW()
+	res, err := r.db.ExecContext(ctx, `
+		UPDATE users SET is_kyc_verified = $1, xendit_for_user_id = COALESCE(NULLIF($2, ''), xendit_for_user_id), updated_at = NOW()
 		WHERE id = $3`, verified, xenditSubID, userID)
-	return err
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return errors.New("pengguna tidak ditemukan")
+	}
+	return nil
 }
 
 func (r *PostgresRepository) UpdateStreamerMilestone(ctx context.Context, userID, title string, target int64) error {
-	_, err := r.db.ExecContext(ctx, `
+	res, err := r.db.ExecContext(ctx, `
 		UPDATE users SET personal_milestone_title = $1, personal_target_amount = $2, updated_at = NOW()
 		WHERE id = $3`, title, target, userID)
-	return err
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return errors.New("streamer tidak ditemukan")
+	}
+	return nil
+}
+
+func (r *PostgresRepository) UpdateUserPassword(ctx context.Context, userID, passwordHash string) error {
+	hashed := domain.MustHashPassword(passwordHash)
+	res, err := r.db.ExecContext(ctx, `
+		UPDATE users SET password_hash = $1, updated_at = NOW()
+		WHERE id = $2`, hashed, userID)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return errors.New("pengguna tidak ditemukan")
+	}
+	return nil
+}
+
+func (r *PostgresRepository) RotateUserStreamKey(ctx context.Context, userID string) (string, error) {
+	var newKey string
+	err := r.db.QueryRowContext(ctx, `
+		UPDATE users SET obs_stream_key = gen_random_uuid(), updated_at = NOW()
+		WHERE id = $1 RETURNING obs_stream_key::text`, userID).Scan(&newKey)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return "", errors.New("pengguna tidak ditemukan")
+		}
+		return "", err
+	}
+	return newKey, nil
 }
 
 func (r *PostgresRepository) ListUsers(ctx context.Context) ([]domain.User, error) {
@@ -104,7 +265,7 @@ func (r *PostgresRepository) ListUsers(ctx context.Context) ([]domain.User, erro
 		SELECT id, username, email, password_hash, role, is_kyc_verified,
 		       personal_milestone_title, personal_target_amount, personal_collected_amount,
 		       COALESCE(xendit_for_user_id, ''), obs_stream_key, created_at, updated_at
-		FROM users ORDER BY created_at ASC`)
+		FROM users ORDER BY username ASC`)
 	if err != nil {
 		return nil, err
 	}
@@ -128,7 +289,7 @@ func (r *PostgresRepository) CreateFoundation(ctx context.Context, f *domain.Fou
 	return r.db.QueryRowContext(ctx, `
 		INSERT INTO foundations (id, admin_user_id, name, pub_kemensos_number, is_verified,
 		                         xendit_for_user_id, bank_code, bank_account_number, bank_account_holder)
-		VALUES (COALESCE(NULLIF($1, '')::uuid, uuid_generate_v4()), $2, $3, $4, $5, NULLIF($6, ''), $7, $8, $9)
+		VALUES (COALESCE(NULLIF($1, '')::uuid, gen_random_uuid()), $2, $3, $4, $5, NULLIF($6, ''), $7, $8, $9)
 		RETURNING id, created_at`,
 		f.ID, f.AdminUserID, f.Name, f.PUBKemensosNumber, f.IsVerified,
 		f.XenditForUserID, f.BankCode, f.BankAccountNumber, f.BankAccountHolder,
@@ -145,6 +306,9 @@ func (r *PostgresRepository) GetFoundationByID(ctx context.Context, id string) (
 		&f.XenditForUserID, &f.BankCode, &f.BankAccountNumber, &f.BankAccountHolder, &f.CreatedAt,
 	)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errors.New("yayasan tidak ditemukan")
+		}
 		return nil, err
 	}
 	return &f, nil
@@ -174,16 +338,35 @@ func (r *PostgresRepository) ListFoundations(ctx context.Context) ([]domain.Foun
 }
 
 func (r *PostgresRepository) VerifyFoundation(ctx context.Context, foundationID string, verified bool, xenditSubID string) error {
-	_, err := r.db.ExecContext(ctx, `
-		UPDATE foundations SET is_verified = $1, xendit_for_user_id = $2 WHERE id = $3`,
+	res, err := r.db.ExecContext(ctx, `
+		UPDATE foundations SET is_verified = $1, xendit_for_user_id = COALESCE(NULLIF($2, ''), xendit_for_user_id) WHERE id = $3`,
 		verified, xenditSubID, foundationID)
-	return err
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return errors.New("yayasan tidak ditemukan")
+	}
+	return nil
 }
 
 func (r *PostgresRepository) CreateCampaign(ctx context.Context, c *domain.CharityCampaign) error {
+	f, err := r.GetFoundationByID(ctx, c.FoundationID)
+	if err != nil {
+		return errors.New("yayasan tidak ditemukan")
+	}
+	if !f.IsVerified {
+		return errors.New("yayasan belum terverifikasi PUB Kemensos")
+	}
+	if c.Status == "" {
+		c.Status = domain.CampaignActive
+	}
+	c.FoundationName = f.Name
+	c.PUBNumber = f.PUBKemensosNumber
+
 	return r.db.QueryRowContext(ctx, `
 		INSERT INTO charity_campaigns (id, foundation_id, title, slug, target_amount, collected_amount, status, end_date)
-		VALUES (COALESCE(NULLIF($1, '')::uuid, uuid_generate_v4()), $2, $3, $4, $5, $6, $7, $8)
+		VALUES (COALESCE(NULLIF($1, '')::uuid, gen_random_uuid()), $2, $3, $4, $5, $6, $7, $8)
 		RETURNING id, created_at`,
 		c.ID, c.FoundationID, c.Title, c.Slug, c.TargetAmount, c.CollectedAmount, c.Status, c.EndDate,
 	).Scan(&c.ID, &c.CreatedAt)
@@ -201,6 +384,9 @@ func (r *PostgresRepository) GetCampaignByID(ctx context.Context, id string) (*d
 		&c.TargetAmount, &c.CollectedAmount, &c.Status, &c.EndDate, &c.CreatedAt,
 	)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errors.New("kampanye amal tidak ditemukan")
+		}
 		return nil, err
 	}
 	return &c, nil
@@ -232,15 +418,29 @@ func (r *PostgresRepository) ListCampaigns(ctx context.Context) ([]domain.Charit
 }
 
 func (r *PostgresRepository) CreateCharitySession(ctx context.Context, s *domain.StreamerCharitySession) error {
+	camp, err := r.GetCampaignByID(ctx, s.CampaignID)
+	if err != nil {
+		return errors.New("kampanye induk tidak ditemukan")
+	}
+	u, err := r.GetUserByID(ctx, s.StreamerID)
+	if err != nil {
+		return errors.New("streamer tidak ditemukan")
+	}
 	if s.IsActive {
 		_, _ = r.db.ExecContext(ctx, `UPDATE streamer_charity_sessions SET is_active = FALSE WHERE streamer_id = $1`, s.StreamerID)
 	}
-	return r.db.QueryRowContext(ctx, `
+	err = r.db.QueryRowContext(ctx, `
 		INSERT INTO streamer_charity_sessions (id, streamer_id, campaign_id, session_title, session_target_amount, session_collected_amount, is_active)
-		VALUES (COALESCE(NULLIF($1, '')::uuid, uuid_generate_v4()), $2, $3, $4, $5, $6, $7)
+		VALUES (COALESCE(NULLIF($1, '')::uuid, gen_random_uuid()), $2, $3, $4, $5, $6, $7)
 		RETURNING id, created_at`,
 		s.ID, s.StreamerID, s.CampaignID, s.SessionTitle, s.SessionTargetAmount, s.SessionCollectedAmount, s.IsActive,
 	).Scan(&s.ID, &s.CreatedAt)
+	if err != nil {
+		return err
+	}
+	s.StreamerUsername = u.Username
+	s.Campaign = camp
+	return nil
 }
 
 func (r *PostgresRepository) GetCharitySessionByID(ctx context.Context, id string) (*domain.StreamerCharitySession, error) {
@@ -262,6 +462,9 @@ func (r *PostgresRepository) GetCharitySessionByID(ctx context.Context, id strin
 		&c.TargetAmount, &c.CollectedAmount, &c.Status, &c.EndDate, &c.CreatedAt,
 	)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errors.New("sesi sub-kampanye amal tidak ditemukan")
+		}
 		return nil, err
 	}
 	s.Campaign = &c
@@ -399,7 +602,7 @@ func (r *PostgresRepository) CreatePendingTransaction(ctx context.Context, txDat
 			donor_name, donor_email, message, donation_type, cover_pg_fee,
 			total_charged_amount, pg_fee_amount, platform_tip_amount, status, qr_string, expires_at
 		) VALUES (
-			COALESCE(NULLIF($1, '')::uuid, uuid_generate_v4()), $2, $3, $4, $5,
+			COALESCE(NULLIF($1, '')::uuid, gen_random_uuid()), $2, $3, $4, $5,
 			$6, $7, $8, $9, $10,
 			$11, $12, $13, $14, $15, $16
 		) RETURNING id, created_at`,
@@ -447,6 +650,9 @@ func (r *PostgresRepository) GetTransactionByExternalID(ctx context.Context, ext
 		&qrString, &expiresAt, &paidAt, &t.CreatedAt,
 	)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errors.New("transaksi tidak ditemukan")
+		}
 		return nil, err
 	}
 	t.XenditInvoiceID = invoiceID.String
@@ -556,6 +762,9 @@ func (r *PostgresRepository) ProcessPaidWebhook(ctx context.Context, externalID 
 		FROM transactions
 		WHERE external_id = $1 FOR UPDATE`, externalID).Scan(&txID, &status, &sessionID, &streamerID)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, nil, nil, false, errors.New("transaksi tidak ditemukan")
+		}
 		return nil, nil, nil, false, err
 	}
 
@@ -778,4 +987,204 @@ func (r *PostgresRepository) ListPayouts(ctx context.Context, ownerID string) ([
 		res = append(res, p)
 	}
 	return res, nil
+}
+
+func (r *PostgresRepository) CreateDonationLink(ctx context.Context, link *domain.DonationLink) error {
+	if existing, _ := r.GetDonationLinkByCode(ctx, link.Code); existing != nil {
+		return errors.New("kode slug link donasi sudah digunakan")
+	}
+	u, err := r.GetUserByID(ctx, link.StreamerID)
+	if err != nil {
+		return errors.New("streamer tidak ditemukan")
+	}
+	link.StreamerUsername = u.Username
+
+	var sessionID any
+	if link.CharitySessionID != "" {
+		sessionID = link.CharitySessionID
+	}
+	if link.DefaultMode == "" {
+		link.DefaultMode = domain.DonationHybridSplit
+	}
+	if link.DefaultStreamerAmount <= 0 {
+		link.DefaultStreamerAmount = 25000
+	}
+	if link.DefaultCharityAmount <= 0 {
+		link.DefaultCharityAmount = 50000
+	}
+	return r.db.QueryRowContext(ctx, `
+		INSERT INTO donation_links (
+			id, code, streamer_id, charity_session_id, title, welcome_message,
+			default_mode, default_streamer_amount, default_charity_amount, is_active
+		) VALUES (
+			COALESCE(NULLIF($1, '')::uuid, gen_random_uuid()), LOWER($2), $3, $4, $5, $6,
+			$7, $8, $9, $10
+		) RETURNING id, created_at`,
+		link.ID, link.Code, link.StreamerID, sessionID, link.Title, link.WelcomeMessage,
+		link.DefaultMode, link.DefaultStreamerAmount, link.DefaultCharityAmount, link.IsActive,
+	).Scan(&link.ID, &link.CreatedAt)
+}
+
+func (r *PostgresRepository) GetDonationLinkByCode(ctx context.Context, code string) (*domain.DonationLink, error) {
+	var link domain.DonationLink
+	var sessionID, welcome sql.NullString
+	err := r.db.QueryRowContext(ctx, `
+		SELECT d.id, d.code, d.streamer_id, u.username, d.charity_session_id::text,
+		       d.title, d.welcome_message, d.default_mode, d.default_streamer_amount,
+		       d.default_charity_amount, d.is_active, d.created_at
+		FROM donation_links d
+		JOIN users u ON u.id = d.streamer_id
+		WHERE LOWER(d.code) = LOWER($1)`, code).Scan(
+		&link.ID, &link.Code, &link.StreamerID, &link.StreamerUsername, &sessionID,
+		&link.Title, &welcome, &link.DefaultMode, &link.DefaultStreamerAmount,
+		&link.DefaultCharityAmount, &link.IsActive, &link.CreatedAt,
+	)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errors.New("link donasi tidak ditemukan")
+		}
+		return nil, err
+	}
+	link.CharitySessionID = sessionID.String
+	link.WelcomeMessage = welcome.String
+	return &link, nil
+}
+
+func (r *PostgresRepository) ListDonationLinksByStreamer(ctx context.Context, streamerID string) ([]domain.DonationLink, error) {
+	query := `
+		SELECT d.id, d.code, d.streamer_id, u.username, d.charity_session_id::text,
+		       d.title, d.welcome_message, d.default_mode, d.default_streamer_amount,
+		       d.default_charity_amount, d.is_active, d.created_at
+		FROM donation_links d
+		JOIN users u ON u.id = d.streamer_id`
+	var args []any
+	if streamerID != "" {
+		query += ` WHERE d.streamer_id = $1`
+		args = append(args, streamerID)
+	}
+	query += ` ORDER BY d.created_at DESC`
+
+	rows, err := r.db.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var res []domain.DonationLink
+	for rows.Next() {
+		var link domain.DonationLink
+		var sessionID, welcome sql.NullString
+		if err := rows.Scan(
+			&link.ID, &link.Code, &link.StreamerID, &link.StreamerUsername, &sessionID,
+			&link.Title, &welcome, &link.DefaultMode, &link.DefaultStreamerAmount,
+			&link.DefaultCharityAmount, &link.IsActive, &link.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		link.CharitySessionID = sessionID.String
+		link.WelcomeMessage = welcome.String
+		res = append(res, link)
+	}
+	return res, nil
+}
+
+func (r *PostgresRepository) ToggleDonationLink(ctx context.Context, linkID string, streamerID string, isActive bool) (*domain.DonationLink, error) {
+	query := `UPDATE donation_links SET is_active = $1 WHERE id = $2`
+	args := []any{isActive, linkID}
+	if streamerID != "" {
+		query += ` AND streamer_id = $3`
+		args = append(args, streamerID)
+	}
+	query += ` RETURNING code`
+	var code string
+	if err := r.db.QueryRowContext(ctx, query, args...).Scan(&code); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errors.New("link donasi tidak ditemukan atau bukan milik Anda")
+		}
+		return nil, err
+	}
+	return r.GetDonationLinkByCode(ctx, code)
+}
+
+func (r *PostgresRepository) ListTransparencyPosts(ctx context.Context, streamerUsername string) ([]domain.TransparencyFeedPost, error) {
+	query := `
+		SELECT id, foundation_id, foundation_name, foundation_handle, pub_kemensos_number,
+		       is_verified, streamer_username, campaign_title, session_title, category,
+		       amount, collected_amount, target_amount, bank_info, disbursement_ref,
+		       caption, audit_reply_note, media_json, created_at
+		FROM transparency_posts`
+	var args []any
+	cleaned := strings.TrimSpace(streamerUsername)
+	if cleaned != "" && !strings.EqualFold(cleaned, "all") && !strings.EqualFold(cleaned, "global") {
+		query += ` WHERE LOWER(streamer_username) = LOWER($1)`
+		args = append(args, cleaned)
+	}
+	query += ` ORDER BY created_at DESC`
+
+	rows, err := r.db.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var res []domain.TransparencyFeedPost
+	for rows.Next() {
+		var p domain.TransparencyFeedPost
+		var mediaBytes []byte
+		if err := rows.Scan(
+			&p.ID, &p.FoundationID, &p.FoundationName, &p.FoundationHandle, &p.PUBKemensosNumber,
+			&p.IsVerified, &p.StreamerUsername, &p.CampaignTitle, &p.SessionTitle, &p.Category,
+			&p.Amount, &p.CollectedAmount, &p.TargetAmount, &p.BankInfo, &p.DisbursementRef,
+			&p.Caption, &p.AuditReplyNote, &mediaBytes, &p.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		if len(mediaBytes) > 0 {
+			_ = json.Unmarshal(mediaBytes, &p.Media)
+		}
+		if p.Media == nil {
+			p.Media = []domain.TransparencyMedia{}
+		}
+		res = append(res, p)
+	}
+	return res, nil
+}
+
+func (r *PostgresRepository) CreateTransparencyPost(ctx context.Context, post *domain.TransparencyFeedPost) error {
+	if strings.TrimSpace(post.ID) == "" {
+		post.ID = "tp-" + newUUID()
+	}
+	if post.CreatedAt.IsZero() {
+		post.CreatedAt = time.Now().UTC()
+	}
+	if post.Media == nil {
+		post.Media = []domain.TransparencyMedia{}
+	}
+	for i := range post.Media {
+		if strings.TrimSpace(post.Media[i].ID) == "" {
+			post.Media[i].ID = fmt.Sprintf("%s-m%d", post.ID, i+1)
+		}
+	}
+	mediaBytes, err := json.Marshal(post.Media)
+	if err != nil {
+		mediaBytes = []byte("[]")
+	}
+
+	_, err = r.db.ExecContext(ctx, `
+		INSERT INTO transparency_posts (
+			id, foundation_id, foundation_name, foundation_handle, pub_kemensos_number,
+			is_verified, streamer_username, campaign_title, session_title, category,
+			amount, collected_amount, target_amount, bank_info, disbursement_ref,
+			caption, audit_reply_note, media_json, created_at
+		) VALUES (
+			$1, $2, $3, $4, $5,
+			$6, $7, $8, $9, $10,
+			$11, $12, $13, $14, $15,
+			$16, $17, $18::jsonb, $19
+		) ON CONFLICT (id) DO NOTHING`,
+		post.ID, post.FoundationID, post.FoundationName, post.FoundationHandle, post.PUBKemensosNumber,
+		post.IsVerified, post.StreamerUsername, post.CampaignTitle, post.SessionTitle, post.Category,
+		post.Amount, post.CollectedAmount, post.TargetAmount, post.BankInfo, post.DisbursementRef,
+		post.Caption, post.AuditReplyNote, string(mediaBytes), post.CreatedAt,
+	)
+	return err
 }

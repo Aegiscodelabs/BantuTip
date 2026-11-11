@@ -2,31 +2,114 @@ package http
 
 import (
 	"crypto/hmac"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"strings"
+	"sync"
 	"time"
 
 	"saas-charity-stream/internal/domain"
 )
 
 type JWTClaims struct {
-	UserID   string          `json:"user_id"`
-	Username string          `json:"username"`
-	Role     domain.UserRole `json:"role"`
-	Exp      int64           `json:"exp"`
+	JTI       string          `json:"jti"`
+	UserID    string          `json:"user_id"`
+	Username  string          `json:"username"`
+	Email     string          `json:"email"`
+	Role      domain.UserRole `json:"role"`
+	TokenType string          `json:"token_type"`
+	Iat       int64           `json:"iat"`
+	Exp       int64           `json:"exp"`
+}
+
+var (
+	revokedTokensMu sync.RWMutex
+	revokedTokens   = make(map[string]int64)
+)
+
+func newTokenID() string {
+	b := make([]byte, 16)
+	_, _ = rand.Read(b)
+	return hex.EncodeToString(b)
+}
+
+func RevokeToken(jti string, exp int64) {
+	if strings.TrimSpace(jti) == "" {
+		return
+	}
+	now := time.Now().UTC().Unix()
+	revokedTokensMu.Lock()
+	defer revokedTokensMu.Unlock()
+	for k, expiry := range revokedTokens {
+		if expiry < now {
+			delete(revokedTokens, k)
+		}
+	}
+	revokedTokens[jti] = exp
+}
+
+func IsTokenRevoked(jti string) bool {
+	if strings.TrimSpace(jti) == "" {
+		return false
+	}
+	revokedTokensMu.RLock()
+	exp, exists := revokedTokens[jti]
+	revokedTokensMu.RUnlock()
+	if !exists {
+		return false
+	}
+	return time.Now().UTC().Unix() <= exp
 }
 
 func GenerateJWT(secret string, user *domain.User) (string, error) {
-	header := base64.RawURLEncoding.EncodeToString([]byte(`{"alg":"HS256","typ":"JWT"}`))
-	claims := JWTClaims{
-		UserID:   user.ID,
-		Username: user.Username,
-		Role:     user.Role,
-		Exp:      time.Now().UTC().Add(24 * time.Hour).Unix(),
+	access, _, _, err := GenerateTokenPair(secret, user)
+	return access, err
+}
+
+func GenerateTokenPair(secret string, user *domain.User) (accessToken string, refreshToken string, expiresAt int64, err error) {
+	now := time.Now().UTC()
+	accessExp := now.Add(24 * time.Hour).Unix()
+	refreshExp := now.Add(7 * 24 * time.Hour).Unix()
+
+	accessClaims := JWTClaims{
+		JTI:       newTokenID(),
+		UserID:    user.ID,
+		Username:  user.Username,
+		Email:     user.Email,
+		Role:      user.Role,
+		TokenType: "ACCESS",
+		Iat:       now.Unix(),
+		Exp:       accessExp,
 	}
+	accessToken, err = signClaims(secret, accessClaims)
+	if err != nil {
+		return "", "", 0, err
+	}
+
+	refreshClaims := JWTClaims{
+		JTI:       newTokenID(),
+		UserID:    user.ID,
+		Username:  user.Username,
+		Email:     user.Email,
+		Role:      user.Role,
+		TokenType: "REFRESH",
+		Iat:       now.Unix(),
+		Exp:       refreshExp,
+	}
+	refreshToken, err = signClaims(secret, refreshClaims)
+	if err != nil {
+		return "", "", 0, err
+	}
+
+	return accessToken, refreshToken, accessExp, nil
+}
+
+func signClaims(secret string, claims JWTClaims) (string, error) {
+	header := base64.RawURLEncoding.EncodeToString([]byte(`{"alg":"HS256","typ":"JWT"}`))
 	payloadBytes, err := json.Marshal(claims)
 	if err != nil {
 		return "", err
@@ -38,6 +121,10 @@ func GenerateJWT(secret string, user *domain.User) (string, error) {
 }
 
 func VerifyJWT(secret, token string) (*JWTClaims, error) {
+	token = strings.TrimSpace(token)
+	if token == "" {
+		return nil, errors.New("token autentikasi tidak ditemukan")
+	}
 	parts := strings.Split(token, ".")
 	if len(parts) != 3 {
 		return nil, errors.New("format token JWT tidak valid")
@@ -57,6 +144,9 @@ func VerifyJWT(secret, token string) (*JWTClaims, error) {
 	}
 	if time.Now().UTC().Unix() > claims.Exp {
 		return nil, errors.New("token JWT sudah kedaluwarsa")
+	}
+	if IsTokenRevoked(claims.JTI) {
+		return nil, errors.New("sesi token JWT telah dicabut (logged out)")
 	}
 	return &claims, nil
 }

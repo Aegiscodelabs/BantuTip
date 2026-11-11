@@ -1,10 +1,79 @@
 package domain
 
-import "time"
+import (
+	"crypto/hmac"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+	"strings"
+	"time"
+)
+
+const passwordHashPrefix = "pbkdf2_sha256$"
+const passwordHashIterations = 10000
+
+func HashPassword(password string) (string, error) {
+	if strings.HasPrefix(password, passwordHashPrefix) {
+		return password, nil
+	}
+	salt := make([]byte, 16)
+	if _, err := rand.Read(salt); err != nil {
+		return "", err
+	}
+	dk := derivePasswordKey([]byte(password), salt, passwordHashIterations)
+	return passwordHashPrefix + hex.EncodeToString(salt) + "$" + hex.EncodeToString(dk), nil
+}
+
+func MustHashPassword(password string) string {
+	h, err := HashPassword(password)
+	if err != nil {
+		return password
+	}
+	return h
+}
+
+func VerifyPassword(storedHash, password string) bool {
+	if strings.HasPrefix(storedHash, passwordHashPrefix) {
+		trimmed := strings.TrimPrefix(storedHash, passwordHashPrefix)
+		parts := strings.Split(trimmed, "$")
+		if len(parts) != 2 {
+			return false
+		}
+		salt, err := hex.DecodeString(parts[0])
+		if err != nil {
+			return false
+		}
+		expected, err := hex.DecodeString(parts[1])
+		if err != nil {
+			return false
+		}
+		actual := derivePasswordKey([]byte(password), salt, passwordHashIterations)
+		return hmac.Equal(expected, actual)
+	}
+	return hmac.Equal([]byte(storedHash), []byte(password))
+}
+
+func derivePasswordKey(password, salt []byte, iterations int) []byte {
+	mac := hmac.New(sha256.New, password)
+	mac.Write(salt)
+	u := mac.Sum(nil)
+	out := make([]byte, len(u))
+	copy(out, u)
+	for i := 1; i < iterations; i++ {
+		mac.Reset()
+		mac.Write(u)
+		u = mac.Sum(u[:0])
+		for j := range out {
+			out[j] ^= u[j]
+		}
+	}
+	return out
+}
 
 type UserRole string
 
 const (
+	RoleUser            UserRole = "USER"
 	RoleStreamer        UserRole = "STREAMER"
 	RoleFoundationAdmin UserRole = "FOUNDATION_ADMIN"
 	RoleSuperAdmin      UserRole = "SUPER_ADMIN"
@@ -132,4 +201,19 @@ type Payout struct {
 	Notes                string     `json:"notes,omitempty"`
 	CompletedAt          *time.Time `json:"completed_at,omitempty"`
 	CreatedAt            time.Time  `json:"created_at"`
+}
+
+type DonationLink struct {
+	ID                    string       `json:"id"`
+	StreamerID            string       `json:"streamer_id"`
+	StreamerUsername      string       `json:"streamer_username"`
+	Code                  string       `json:"code"`
+	Title                 string       `json:"title"`
+	WelcomeMessage        string       `json:"welcome_message"`
+	DefaultMode           DonationType `json:"default_mode"`
+	DefaultStreamerAmount int64        `json:"default_streamer_amount"`
+	DefaultCharityAmount  int64        `json:"default_charity_amount"`
+	CharitySessionID      string       `json:"charity_session_id,omitempty"`
+	IsActive              bool         `json:"is_active"`
+	CreatedAt             time.Time    `json:"created_at"`
 }

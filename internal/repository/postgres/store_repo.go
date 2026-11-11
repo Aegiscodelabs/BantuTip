@@ -15,27 +15,31 @@ import (
 )
 
 type MemoryStoreRepository struct {
-	mu          sync.Mutex
-	users       map[string]*domain.User
-	foundations map[string]*domain.Foundation
-	campaigns   map[string]*domain.CharityCampaign
-	sessions    map[string]*domain.StreamerCharitySession
-	wallets     map[string]*domain.Wallet
-	txs         map[string]*domain.Transaction
-	ledger      []domain.LedgerEntry
-	payouts     []domain.Payout
+	mu            sync.Mutex
+	users         map[string]*domain.User
+	foundations   map[string]*domain.Foundation
+	campaigns     map[string]*domain.CharityCampaign
+	sessions      map[string]*domain.StreamerCharitySession
+	wallets       map[string]*domain.Wallet
+	txs           map[string]*domain.Transaction
+	ledger            []domain.LedgerEntry
+	payouts           []domain.Payout
+	donationLinks     map[string]*domain.DonationLink
+	transparencyPosts []domain.TransparencyFeedPost
 }
 
 func NewMemoryStoreRepository() *MemoryStoreRepository {
 	r := &MemoryStoreRepository{
-		users:       make(map[string]*domain.User),
-		foundations: make(map[string]*domain.Foundation),
-		campaigns:   make(map[string]*domain.CharityCampaign),
-		sessions:    make(map[string]*domain.StreamerCharitySession),
-		wallets:     make(map[string]*domain.Wallet),
-		txs:         make(map[string]*domain.Transaction),
-		ledger:      []domain.LedgerEntry{},
-		payouts:     []domain.Payout{},
+		users:             make(map[string]*domain.User),
+		foundations:       make(map[string]*domain.Foundation),
+		campaigns:         make(map[string]*domain.CharityCampaign),
+		sessions:          make(map[string]*domain.StreamerCharitySession),
+		wallets:           make(map[string]*domain.Wallet),
+		txs:               make(map[string]*domain.Transaction),
+		ledger:            []domain.LedgerEntry{},
+		payouts:           []domain.Payout{},
+		donationLinks:     make(map[string]*domain.DonationLink),
+		transparencyPosts: []domain.TransparencyFeedPost{},
 	}
 	r.seedInitialData()
 	return r
@@ -62,7 +66,7 @@ func (r *MemoryStoreRepository) seedInitialData() {
 		ID:                      "11111111-1111-4111-8111-111111111111",
 		Username:                "admin_platform",
 		Email:                   "admin@splitstream.id",
-		PasswordHash:            "admin123",
+		PasswordHash:            domain.MustHashPassword("admin123"),
 		Role:                    domain.RoleSuperAdmin,
 		IsKYCVerified:           true,
 		PersonalMilestoneTitle:  "Operasional Platform",
@@ -78,7 +82,7 @@ func (r *MemoryStoreRepository) seedInitialData() {
 		ID:                      "22222222-2222-4222-8222-222222222222",
 		Username:                "yayasan_pendidikan_nusantara",
 		Email:                   "info@pendidikan-nusantara.org",
-		PasswordHash:            "yayasan123",
+		PasswordHash:            domain.MustHashPassword("yayasan123"),
 		Role:                    domain.RoleFoundationAdmin,
 		IsKYCVerified:           true,
 		PersonalMilestoneTitle:  "Admin Yayasan",
@@ -94,7 +98,7 @@ func (r *MemoryStoreRepository) seedInitialData() {
 		ID:                      "33333333-3333-4333-8333-333333333333",
 		Username:                "windah_gaming",
 		Email:                   "windah@creator.id",
-		PasswordHash:            "streamer123",
+		PasswordHash:            domain.MustHashPassword("streamer123"),
 		Role:                    domain.RoleStreamer,
 		IsKYCVerified:           true,
 		PersonalMilestoneTitle:  "Upgrade PC Streaming & Mic Studio",
@@ -106,6 +110,73 @@ func (r *MemoryStoreRepository) seedInitialData() {
 		UpdatedAt:               now,
 	}
 	r.users[streamer.ID] = streamer
+
+	streamerLuthfi := &domain.User{
+		ID:                      "33333333-3333-4333-8333-333333333334",
+		Username:                "luthfi_halimawan",
+		Email:                   "luthfi@creator.id",
+		PasswordHash:            domain.MustHashPassword("streamer123"),
+		Role:                    domain.RoleStreamer,
+		IsKYCVerified:           true,
+		PersonalMilestoneTitle:  "Setup Kamera & Lighting Podcast",
+		PersonalTargetAmount:    12000000,
+		PersonalCollectedAmount: 0,
+		XenditForUserID:         "xen_sub_streamer_luthfi_02",
+		OBSStreamKey:            "990e8400-e29b-41d4-a716-446655440001",
+		CreatedAt:               now,
+		UpdatedAt:               now,
+	}
+	r.users[streamerLuthfi.ID] = streamerLuthfi
+
+	streamerMiawaug := &domain.User{
+		ID:                      "33333333-3333-4333-8333-333333333335",
+		Username:                "miawaug_charity",
+		Email:                   "miawaug@creator.id",
+		PasswordHash:            domain.MustHashPassword("streamer123"),
+		Role:                    domain.RoleStreamer,
+		IsKYCVerified:           true,
+		PersonalMilestoneTitle:  "Peremajaan Audio & Server Komunitas",
+		PersonalTargetAmount:    20000000,
+		PersonalCollectedAmount: 0,
+		XenditForUserID:         "xen_sub_streamer_miawaug_03",
+		OBSStreamKey:            "990e8400-e29b-41d4-a716-446655440002",
+		CreatedAt:               now,
+		UpdatedAt:               now,
+	}
+	r.users[streamerMiawaug.ID] = streamerMiawaug
+
+	streamerDean := &domain.User{
+		ID:                      "33333333-3333-4333-8333-333333333336",
+		Username:                "dean_kt",
+		Email:                   "deankt@creator.id",
+		PasswordHash:            domain.MustHashPassword("streamer123"),
+		Role:                    domain.RoleStreamer,
+		IsKYCVerified:           true,
+		PersonalMilestoneTitle:  "Upgrade Kursi Ergonomis & Monitor",
+		PersonalTargetAmount:    10000000,
+		PersonalCollectedAmount: 0,
+		XenditForUserID:         "xen_sub_streamer_deankt_04",
+		OBSStreamKey:            "990e8400-e29b-41d4-a716-446655440003",
+		CreatedAt:               now,
+		UpdatedAt:               now,
+	}
+	r.users[streamerDean.ID] = streamerDean
+
+	regularUser := &domain.User{
+		ID:                      "77777777-7777-4777-8777-777777777777",
+		Username:                "budi_donatur",
+		Email:                   "budi@example.com",
+		PasswordHash:            domain.MustHashPassword("user123"),
+		Role:                    domain.RoleUser,
+		IsKYCVerified:           false,
+		PersonalMilestoneTitle:  "Akun Penonton",
+		PersonalTargetAmount:    1000000,
+		PersonalCollectedAmount: 0,
+		OBSStreamKey:            "00000000-0000-4000-8000-000000000007",
+		CreatedAt:               now,
+		UpdatedAt:               now,
+	}
+	r.users[regularUser.ID] = regularUser
 
 	foundation := &domain.Foundation{
 		ID:                "44444444-4444-4444-8444-444444444444",
@@ -170,6 +241,273 @@ func (r *MemoryStoreRepository) seedInitialData() {
 		WalletType: domain.WalletPlatformRevenue,
 		Balance:    0,
 		UpdatedAt:  now,
+	}
+
+	defaultLink := &domain.DonationLink{
+		ID:                    "880e8400-e29b-41d4-a716-446655440000",
+		StreamerID:            streamer.ID,
+		StreamerUsername:      streamer.Username,
+		Code:                  "windah-charity-sekolah",
+		Title:                 "24 Jam Marathon Charity Stream: Bangun Sekolah Pelosok",
+		WelcomeMessage:        "Halo teman-teman penonton! Gunakan link resmi yang dibuat @windah_gaming ini untuk mengirim dukungan tip kreator maupun donasi amal 0% potongan.",
+		DefaultMode:           domain.DonationHybridSplit,
+		DefaultStreamerAmount: 50000,
+		DefaultCharityAmount:  100000,
+		CharitySessionID:      session.ID,
+		IsActive:              true,
+		CreatedAt:             now,
+	}
+	r.donationLinks[defaultLink.ID] = defaultLink
+
+	secondFoundation := &domain.Foundation{
+		ID:                "44444444-4444-4444-8444-555555555555",
+		AdminUserID:       foundationAdmin.ID,
+		Name:              "Yayasan Lentera Kesehatan Pelosok",
+		PUBKemensosNumber: "PUB-KEMENSOS/409/2026",
+		IsVerified:        true,
+		XenditForUserID:   "xen_sub_foundation_ylkp_02",
+		BankCode:          "MANDIRI",
+		BankAccountNumber: "1240009876543",
+		BankAccountHolder: "YAYASAN LENTERA KESEHATAN PELOSOK",
+		CreatedAt:         now.Add(-48 * time.Hour),
+	}
+	r.foundations[secondFoundation.ID] = secondFoundation
+
+	thirdFoundation := &domain.Foundation{
+		ID:                "44444444-4444-4444-8444-666666666666",
+		AdminUserID:       foundationAdmin.ID,
+		Name:              "Yayasan Sabuk Hijau & Air Bersih Nusantara",
+		PUBKemensosNumber: "PUB-KEMENSOS/518/2026",
+		IsVerified:        true,
+		XenditForUserID:   "xen_sub_foundation_yshab_03",
+		BankCode:          "BNI",
+		BankAccountNumber: "0889123456",
+		BankAccountHolder: "YAYASAN SABUK HIJAU AIR BERSIH",
+		CreatedAt:         now.Add(-72 * time.Hour),
+	}
+	r.foundations[thirdFoundation.ID] = thirdFoundation
+
+	fourthFoundation := &domain.Foundation{
+		ID:                "44444444-4444-4444-8444-777777777777",
+		AdminUserID:       foundationAdmin.ID,
+		Name:              "Yayasan Tanggap Bencana & Dapur Umum Warga",
+		PUBKemensosNumber: "PUB-KEMENSOS/624/2026",
+		IsVerified:        true,
+		XenditForUserID:   "xen_sub_foundation_ytbdu_04",
+		BankCode:          "BCA",
+		BankAccountNumber: "5410998877",
+		BankAccountHolder: "YAYASAN TANGGAP BENCANA WARGA",
+		CreatedAt:         now.Add(-96 * time.Hour),
+	}
+	r.foundations[fourthFoundation.ID] = fourthFoundation
+
+	r.transparencyPosts = []domain.TransparencyFeedPost{
+		{
+			ID:                "tp-post-001",
+			FoundationID:      foundation.ID,
+			FoundationName:    foundation.Name,
+			FoundationHandle:  "pendidikan_nusantara",
+			PUBKemensosNumber: foundation.PUBKemensosNumber,
+			IsVerified:        true,
+			StreamerUsername:  streamer.Username,
+			CampaignTitle:     campaign.Title,
+			SessionTitle:      session.SessionTitle,
+			Category:          "DISBURSEMENT",
+			Amount:            18500000,
+			CollectedAmount:   31250000,
+			TargetAmount:      50000000,
+			BankInfo:          "BRI 012301002938301 a.n. YAYASAN PENDIDIKAN ANAK NUSANTARA",
+			DisbursementRef:   "disb_xnd_ypan_20261110_01",
+			Caption:           "Pencairan tahap pertama dana Charity Escrow dari sesi marathon @windah_gaming sebesar Rp 18.500.000 telah diterima utuh (potongan 0%) di rekening resmi yayasan untuk pengadaan atap baja ringan, 45 set meja-kursi belajar, dan 320 buku bacaan SD Negeri Inpres Maulafa.",
+			AuditReplyNote:    "Diverifikasi otomatis oleh Dual-Ledger Engine: Mutasi DEBIT Rp 18.500.000 dari CHARITY_ESCROW cocok dengan bukti transfer Xendit Disbursement #disb_xnd_ypan_20261110_01.",
+			Media: []domain.TransparencyMedia{
+				{
+					ID:           "media-001-img",
+					MediaType:    "IMAGE",
+					Title:        "Dokumentasi Pengiriman Material Atap & Meja Belajar SD Pelosok",
+					Subtitle:     "Tim lapangan Yayasan Pendidikan Anak Nusantara menurunkan material renovasi kelas.",
+					FileURL:      "/media/transparency/renovasi-kelas-tahap-1.svg",
+					PreviewKind:  "SCHOOL_BUILD",
+					DocReference: "FOTO-LAP-2026/11/01",
+				},
+				{
+					ID:           "media-001-doc",
+					MediaType:    "DOCUMENT",
+					Title:        "Bukti Transfer Xendit Disbursement & Rekening Koran BRI Yayasan.pdf",
+					Subtitle:     "Dokumen mutasi pencairan escrow Rp 18.500.000 (0% biaya komisi platform).",
+					FileURL:      "/docs/audit/disb_xnd_ypan_20261110_01.pdf",
+					FileSize:     "1,4 MB",
+					DocReference: "XND-DISB/2026/8831",
+					PreviewKind:  "TRANSFER_SLIP",
+				},
+				{
+					ID:           "media-001-bast",
+					MediaType:    "DOCUMENT",
+					Title:        "Berita Acara Serah Terima (BAST) Material Sekolah.pdf",
+					Subtitle:     "Ditandatangani Kepala Sekolah & Pengurus Yayasan berizin PUB Kemensos.",
+					FileURL:      "/docs/audit/bast-material-sd-ntt.pdf",
+					FileSize:     "2,1 MB",
+					DocReference: "BAST-YPAN/XI/2026",
+					PreviewKind:  "AUDIT_PDF",
+				},
+			},
+			CreatedAt: now.Add(-2 * time.Hour),
+		},
+		{
+			ID:                "tp-post-002",
+			FoundationID:      secondFoundation.ID,
+			FoundationName:    secondFoundation.Name,
+			FoundationHandle:  "lentera_kesehatan",
+			PUBKemensosNumber: secondFoundation.PUBKemensosNumber,
+			IsVerified:        true,
+			StreamerUsername:  streamerLuthfi.Username,
+			CampaignTitle:     "Operasional Klinik Terapung & Gizi Anak Pesisir",
+			SessionTitle:      "Mabar Amal Malam Minggu Bersama @luthfi_halimawan",
+			Category:          "DISBURSEMENT",
+			Amount:            15000000,
+			CollectedAmount:   22500000,
+			TargetAmount:      25000000,
+			BankInfo:          "MANDIRI 1240009876543 a.n. YAYASAN LENTERA KESEHATAN PELOSOK",
+			DisbursementRef:   "disb_xnd_ylkp_20261109_01",
+			Caption:           "Laporan transparansi pencairan dana Rp 15.000.000 dari kolaborasi live stream @luthfi_halimawan kepada Yayasan Lentera Kesehatan Pelosok. Dana telah disalurkan untuk 250 paket nutrisi protein anak pesisir dan obat-obatan dasar posyandu pulau terluar.",
+			AuditReplyNote:    "Tercatat di Buku Besar Imutabel PostgreSQL: Mutasi DEBIT Rp 15.000.000 dari CHARITY_ESCROW ke rekening Mandiri Yayasan (0% potongan platform).",
+			Media: []domain.TransparencyMedia{
+				{
+					ID:           "media-002-img1",
+					MediaType:    "IMAGE",
+					Title:        "Posyandu & Penyaluran 250 Paket Gizi Anak Pesisir",
+					Subtitle:     "Pemeriksaan kesehatan gratis dan pembagian paket nutrisi oleh tenaga medis yayasan.",
+					FileURL:      "/media/transparency/klinik-gizi-pesisir.svg",
+					PreviewKind:  "MEDICAL_AID",
+					DocReference: "FOTO-MED-2026/11/09",
+				},
+				{
+					ID:           "media-002-doc1",
+					MediaType:    "DOCUMENT",
+					Title:        "Laporan Audit Independen & Bukti Pencairan Mandiri.pdf",
+					Subtitle:     "Lampiran mutasi rekening yayasan dan daftar penerima manfaat.",
+					FileURL:      "/docs/audit/audit-lentera-kesehatan-2026.pdf",
+					FileSize:     "2,6 MB",
+					DocReference: "AUD-YLKP/2026/112",
+					PreviewKind:  "TRANSFER_SLIP",
+				},
+			},
+			CreatedAt: now.Add(-8 * time.Hour),
+		},
+		{
+			ID:                "tp-post-003",
+			FoundationID:      thirdFoundation.ID,
+			FoundationName:    thirdFoundation.Name,
+			PUBKemensosNumber: thirdFoundation.PUBKemensosNumber,
+			FoundationHandle:  "sabuk_hijau_air",
+			IsVerified:        true,
+			StreamerUsername:  streamerMiawaug.Username,
+			CampaignTitle:     "Pembangunan Sumur Bor & Filtrasi Air Bersih Desa Kering",
+			SessionTitle:      "Charity Gaming Week Bersama @miawaug_charity",
+			Category:          "FIELD_REPORT",
+			Amount:            24800000,
+			CollectedAmount:   38000000,
+			TargetAmount:      40000000,
+			BankInfo:          "BNI 0889123456 a.n. YAYASAN SABUK HIJAU AIR BERSIH",
+			DisbursementRef:   "disb_xnd_yshab_20261108_04",
+			Caption:           "Instalasi sumur bor kedalaman 80 meter dan panel pompa tenaga surya dari sesi galang dana @miawaug_charity senilai Rp 24.800.000 telah rampung dan kini mengalirkan air bersih untuk 140 kepala keluarga di Desa Karangmojo.",
+			AuditReplyNote:    "Diverifikasi oleh Dual-Ledger Engine: Alokasi dana amal terpisah penuh via Xendit Split Rule #split_yshab_04.",
+			Media: []domain.TransparencyMedia{
+				{
+					ID:           "media-003-img1",
+					MediaType:    "IMAGE",
+					Title:        "Instalasi Menara Toren & Pompa Air Tenaga Surya Desa",
+					Subtitle:     "Uji alir air bersih bersama warga desa dan relawan Yayasan Sabuk Hijau.",
+					FileURL:      "/media/transparency/sumur-bor-air-bersih.svg",
+					PreviewKind:  "WATER_WELL",
+					DocReference: "FOTO-AIR-2026/11/08",
+				},
+				{
+					ID:           "media-003-doc1",
+					MediaType:    "DOCUMENT",
+					Title:        "Kontrak Pengeboran & Bukti Transfer BNI Yayasan.pdf",
+					Subtitle:     "Rincian biaya pipa PVC tekanan tinggi, pompa submersible, dan panel surya.",
+					FileURL:      "/docs/audit/bast-sumur-bor-gunungkidul.pdf",
+					FileSize:     "3,1 MB",
+					DocReference: "BAST-AIR/2026/304",
+					PreviewKind:  "AUDIT_PDF",
+				},
+			},
+			CreatedAt: now.Add(-18 * time.Hour),
+		},
+		{
+			ID:                "tp-post-004",
+			FoundationID:      fourthFoundation.ID,
+			FoundationName:    fourthFoundation.Name,
+			FoundationHandle:  "tanggap_bencana_warga",
+			PUBKemensosNumber: fourthFoundation.PUBKemensosNumber,
+			IsVerified:        true,
+			StreamerUsername:  streamerDean.Username,
+			CampaignTitle:     "Dapur Umum & Logistik Darurat Warga Terdampak Banjir",
+			SessionTitle:      "Live Stream Peduli Banjir Bersama @dean_kt",
+			Category:          "DISBURSEMENT",
+			Amount:            19200000,
+			CollectedAmount:   19200000,
+			TargetAmount:      20000000,
+			BankInfo:          "BCA 5410998877 a.n. YAYASAN TANGGAP BENCANA WARGA",
+			DisbursementRef:   "disb_xnd_ytbdu_20261107_02",
+			Caption:           "Dana sebesar Rp 19.200.000 dari penonton live stream @dean_kt telah dicairkan ke rekening BCA Yayasan Tanggap Bencana & Dapur Umum Warga untuk pengadaan 1.200 paket sembako siap saji, selimut, dan perlengkapan bayi.",
+			AuditReplyNote:    "Diverifikasi Dual-Ledger: Pencairan COMPLETED 100% tanpa potongan biaya platform.",
+			Media: []domain.TransparencyMedia{
+				{
+					ID:           "media-004-doc1",
+					MediaType:    "DOCUMENT",
+					Title:        "Rekapitulasi Belanja Logistik Dapur Umum & Mutasi BCA.pdf",
+					Subtitle:     "Daftar 1.200 paket sembako dan tanda terima posko pengungsian.",
+					FileURL:      "/docs/audit/logistik-banjir-deankt-2026.pdf",
+					FileSize:     "1,9 MB",
+					DocReference: "AUD-BENCANA/2026/089",
+					PreviewKind:  "TRANSFER_SLIP",
+				},
+			},
+			CreatedAt: now.Add(-30 * time.Hour),
+		},
+		{
+			ID:                "tp-post-005",
+			FoundationID:      foundation.ID,
+			FoundationName:    foundation.Name,
+			FoundationHandle:  "pendidikan_nusantara",
+			PUBKemensosNumber: foundation.PUBKemensosNumber,
+			IsVerified:        true,
+			StreamerUsername:  streamer.Username,
+			CampaignTitle:     campaign.Title,
+			SessionTitle:      session.SessionTitle,
+			Category:          "FIELD_REPORT",
+			Amount:            12750000,
+			CollectedAmount:   31250000,
+			TargetAmount:      50000000,
+			BankInfo:          "BRI 012301002938301 a.n. YAYASAN PENDIDIKAN ANAK NUSANTARA",
+			DisbursementRef:   "disb_xnd_ypan_20261105_02",
+			Caption:           "Distribusi 600 paket buku cerita sains, kamus bergambar, dan rak perpustakaan kayu senilai Rp 12.750.000 hasil patungan penonton live stream @windah_gaming. Seluruh kuitansi toko buku dan foto serah terima kepada siswa terlampir di bawah ini.",
+			AuditReplyNote:    "Audit Kepatuhan Kemensos: 100% dana sesuai alokasi invoice Xendit Split Rule #split_rule_ypan_02 tanpa melalui rekening pribadi streamer.",
+			Media: []domain.TransparencyMedia{
+				{
+					ID:           "media-005-img1",
+					MediaType:    "IMAGE",
+					Title:        "Serah Terima 600 Buku Bacaan & Rak Perpustakaan Kelas",
+					Subtitle:     "Dokumentasi siswa membuka paket buku donasi penonton @windah_gaming.",
+					FileURL:      "/media/transparency/distribusi-buku-perpustakaan.svg",
+					PreviewKind:  "BOOK_HANDOVER",
+					DocReference: "FOTO-LAP-2026/11/05",
+				},
+				{
+					ID:           "media-005-doc1",
+					MediaType:    "DOCUMENT",
+					Title:        "Faktur Pembelian Buku & Rekapitulasi Kwitansi Toko.pdf",
+					Subtitle:     "Rincian harga satuan 600 buku bacaan & biaya ekspedisi antar-pulau.",
+					FileURL:      "/docs/audit/invoice-buku-perpustakaan-2026.pdf",
+					FileSize:     "1,8 MB",
+					DocReference: "INV-BUKU/2026/409",
+					PreviewKind:  "AUDIT_PDF",
+				},
+			},
+			CreatedAt: now.Add(-46 * time.Hour),
+		},
 	}
 }
 
@@ -242,12 +580,37 @@ func (r *MemoryStoreRepository) CreateUser(ctx context.Context, u *domain.User) 
 	if u.PersonalTargetAmount <= 0 {
 		u.PersonalTargetAmount = 10000000
 	}
+	u.PasswordHash = domain.MustHashPassword(u.PasswordHash)
 	now := time.Now().UTC()
 	u.CreatedAt = now
 	u.UpdatedAt = now
 	cp := *u
 	r.users[u.ID] = &cp
 	return nil
+}
+
+func (r *MemoryStoreRepository) UpdateUserPassword(ctx context.Context, userID, passwordHash string) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	u, ok := r.users[userID]
+	if !ok {
+		return errors.New("pengguna tidak ditemukan")
+	}
+	u.PasswordHash = domain.MustHashPassword(passwordHash)
+	u.UpdatedAt = time.Now().UTC()
+	return nil
+}
+
+func (r *MemoryStoreRepository) RotateUserStreamKey(ctx context.Context, userID string) (string, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	u, ok := r.users[userID]
+	if !ok {
+		return "", errors.New("pengguna tidak ditemukan")
+	}
+	u.OBSStreamKey = newUUID()
+	u.UpdatedAt = time.Now().UTC()
+	return u.OBSStreamKey, nil
 }
 
 func (r *MemoryStoreRepository) UpdateUserVerification(ctx context.Context, userID string, verified bool, xenditSubID string) error {
@@ -785,4 +1148,134 @@ func (r *MemoryStoreRepository) ListPayouts(ctx context.Context, ownerID string)
 		}
 	}
 	return res, nil
+}
+
+func (r *MemoryStoreRepository) CreateDonationLink(ctx context.Context, link *domain.DonationLink) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	code := strings.ToLower(strings.TrimSpace(link.Code))
+	if code == "" {
+		return errors.New("kode link checkout donasi tidak boleh kosong")
+	}
+	for _, existing := range r.donationLinks {
+		if strings.EqualFold(existing.Code, code) {
+			return errors.New("kode link checkout sudah digunakan")
+		}
+	}
+	u, ok := r.users[link.StreamerID]
+	if !ok {
+		return errors.New("streamer pemilik link tidak ditemukan")
+	}
+	if link.ID == "" {
+		link.ID = newUUID()
+	}
+	link.Code = code
+	link.StreamerUsername = u.Username
+	if link.DefaultMode == "" {
+		link.DefaultMode = domain.DonationHybridSplit
+	}
+	if link.DefaultStreamerAmount <= 0 {
+		link.DefaultStreamerAmount = 25000
+	}
+	if link.DefaultCharityAmount <= 0 {
+		link.DefaultCharityAmount = 50000
+	}
+	link.CreatedAt = time.Now().UTC()
+
+	cp := *link
+	r.donationLinks[cp.ID] = &cp
+	return nil
+}
+
+func (r *MemoryStoreRepository) GetDonationLinkByCode(ctx context.Context, code string) (*domain.DonationLink, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	target := strings.ToLower(strings.TrimSpace(code))
+	for _, link := range r.donationLinks {
+		if strings.EqualFold(link.Code, target) {
+			cp := *link
+			if u, ok := r.users[cp.StreamerID]; ok {
+				cp.StreamerUsername = u.Username
+			}
+			return &cp, nil
+		}
+	}
+	return nil, errors.New("link checkout donasi tidak ditemukan")
+}
+
+func (r *MemoryStoreRepository) ListDonationLinksByStreamer(ctx context.Context, streamerID string) ([]domain.DonationLink, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	var res []domain.DonationLink
+	for _, link := range r.donationLinks {
+		if streamerID == "" || link.StreamerID == streamerID {
+			cp := *link
+			if u, ok := r.users[cp.StreamerID]; ok {
+				cp.StreamerUsername = u.Username
+			}
+			res = append(res, cp)
+		}
+	}
+	sort.Slice(res, func(i, j int) bool {
+		return res[i].CreatedAt.After(res[j].CreatedAt)
+	})
+	return res, nil
+}
+
+func (r *MemoryStoreRepository) ToggleDonationLink(ctx context.Context, linkID string, streamerID string, isActive bool) (*domain.DonationLink, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	link, ok := r.donationLinks[linkID]
+	if !ok {
+		return nil, errors.New("link checkout donasi tidak ditemukan")
+	}
+	if streamerID != "" && link.StreamerID != streamerID {
+		return nil, errors.New("anda tidak memiliki akses ke link donasi ini")
+	}
+	link.IsActive = isActive
+	cp := *link
+	return &cp, nil
+}
+
+func (r *MemoryStoreRepository) ListTransparencyPosts(ctx context.Context, streamerUsername string) ([]domain.TransparencyFeedPost, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	var res []domain.TransparencyFeedPost
+	for _, post := range r.transparencyPosts {
+		if streamerUsername == "" || strings.EqualFold(post.StreamerUsername, streamerUsername) {
+			cp := post
+			cp.Media = append([]domain.TransparencyMedia(nil), post.Media...)
+			res = append(res, cp)
+		}
+	}
+	sort.Slice(res, func(i, j int) bool {
+		return res[i].CreatedAt.After(res[j].CreatedAt)
+	})
+	return res, nil
+}
+
+func (r *MemoryStoreRepository) CreateTransparencyPost(ctx context.Context, post *domain.TransparencyFeedPost) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	if post.ID == "" {
+		post.ID = newUUID()
+	}
+	if post.CreatedAt.IsZero() {
+		post.CreatedAt = time.Now().UTC()
+	}
+	for i := range post.Media {
+		if post.Media[i].ID == "" {
+			post.Media[i].ID = newUUID()
+		}
+	}
+	cp := *post
+	cp.Media = append([]domain.TransparencyMedia(nil), post.Media...)
+	r.transparencyPosts = append([]domain.TransparencyFeedPost{cp}, r.transparencyPosts...)
+	return nil
 }

@@ -1,0 +1,1283 @@
+openapi: "3.0.3"
+info:
+  title: "SplitStream (BantuTip) Hybrid Monetisasi Streamer & Galang Dana Amal API"
+  version: "1.0.0"
+  description: "Spesifikasi OpenAPI 3.0 untuk backend Golang SplitStream (saas-charity-stream). Siap diimpor langsung ke Hoppscotch."
+servers:
+  - url: "http://localhost:8085"
+    description: "Local Development Server (Default Port 8085)"
+
+tags:
+  - name: "01. Health"
+    description: "Pemeriksaan status layanan & koneksi Supabase"
+  - name: "02. Auth"
+    description: "Registrasi, Login, JWT Token, Password, & Stream Key"
+  - name: "03. Users & Donors"
+    description: "Daftar pengguna & riwayat donatur"
+  - name: "04. Checkout & Webhooks"
+    description: "Pembuatan tagihan QRIS Split Payment, simulasi rincian, & callback Xendit"
+  - name: "05. Streamers"
+    description: "Profil publik streamer, dasbor, milestone pribadi, & rekap pajak PPh"
+  - name: "06. Transparency"
+    description: "Laporan transparansi publik & pos penyaluran dana amal"
+  - name: "07. Donation Links"
+    description: "Manajemen custom link donasi streamer"
+  - name: "08. Foundations & Campaigns"
+    description: "Pendaftaran yayasan, verifikasi KYC/PUB, kampanye induk, & sesi amal"
+  - name: "09. Wallets, Ledger & Payouts"
+    description: "Dompet Dual-Ledger, mutasi buku besar immutable, & pencairan rekening bank"
+  - name: "10. OBS Overlay"
+    description: "State awal OBS Browser Source, riwayat event, simulasi alert, & WebSocket"
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: "http"
+      scheme: "bearer"
+      bearerFormat: "JWT"
+      description: "Kirimkan Access Token JWT pada header Authorization: Bearer <token>"
+
+  schemas:
+    ErrorResponse:
+      type: "object"
+      required:
+        - "status"
+        - "message"
+      properties:
+        status:
+          type: "string"
+          example: "error"
+        message:
+          type: "string"
+          example: "autentikasi diperlukan (silakan login terlebih dahulu)"
+
+    UserRole:
+      type: "string"
+      enum:
+        - "USER"
+        - "STREAMER"
+        - "FOUNDATION_ADMIN"
+        - "SUPER_ADMIN"
+
+    DonationType:
+      type: "string"
+      enum:
+        - "PERSONAL_ONLY"
+        - "CHARITY_ONLY"
+        - "HYBRID_SPLIT"
+
+    TransactionStatus:
+      type: "string"
+      enum:
+        - "PENDING"
+        - "PAID"
+        - "EXPIRED"
+        - "FAILED"
+
+    WalletType:
+      type: "string"
+      enum:
+        - "STREAMER_PERSONAL"
+        - "CHARITY_ESCROW"
+        - "PLATFORM_REVENUE"
+
+    PayoutType:
+      type: "string"
+      enum:
+        - "STREAMER_WITHDRAWAL"
+        - "CHARITY_DISBURSEMENT"
+
+    User:
+      type: "object"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        username:
+          type: "string"
+        email:
+          type: "string"
+          format: "email"
+        role:
+          $ref: "#/components/schemas/UserRole"
+        is_kyc_verified:
+          type: "boolean"
+        personal_milestone_title:
+          type: "string"
+        personal_target_amount:
+          type: "integer"
+          format: "int64"
+        personal_collected_amount:
+          type: "integer"
+          format: "int64"
+        xendit_for_user_id:
+          type: "string"
+        obs_stream_key:
+          type: "string"
+          format: "uuid"
+        created_at:
+          type: "string"
+          format: "date-time"
+        updated_at:
+          type: "string"
+          format: "date-time"
+
+    AuthTokenData:
+      type: "object"
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: "string"
+        refresh_token:
+          type: "string"
+        expires_at:
+          type: "integer"
+          format: "int64"
+
+    CheckoutRequest:
+      type: "object"
+      required:
+        - "streamer_username"
+      properties:
+        streamer_username:
+          type: "string"
+          example: "windah_gaming"
+        charity_session_id:
+          type: "string"
+          format: "uuid"
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        donor_name:
+          type: "string"
+          example: "Budi Santoso"
+        donor_email:
+          type: "string"
+          format: "email"
+          example: "budi@example.com"
+        message:
+          type: "string"
+          example: "Semangat bang streamnya, semoga berkah untuk adik-adik di sana!"
+        streamer_amount:
+          type: "integer"
+          format: "int64"
+          example: 50000
+        charity_amount:
+          type: "integer"
+          format: "int64"
+          example: 100000
+        platform_tip_amount:
+          type: "integer"
+          format: "int64"
+          example: 5000
+        cover_pg_fee:
+          type: "boolean"
+          example: true
+        payment_method:
+          type: "string"
+          default: "QRIS"
+          example: "QRIS"
+
+    CheckoutBreakdown:
+      type: "object"
+      properties:
+        streamer_gross:
+          type: "integer"
+          format: "int64"
+        charity_gross:
+          type: "integer"
+          format: "int64"
+        platform_tip:
+          type: "integer"
+          format: "int64"
+        pg_fee:
+          type: "integer"
+          format: "int64"
+        total_charged:
+          type: "integer"
+          format: "int64"
+        platform_fee:
+          type: "integer"
+          format: "int64"
+        streamer_net:
+          type: "integer"
+          format: "int64"
+        charity_net:
+          type: "integer"
+          format: "int64"
+        platform_net:
+          type: "integer"
+          format: "int64"
+
+    CheckoutResponseData:
+      type: "object"
+      properties:
+        transaction_id:
+          type: "string"
+          format: "uuid"
+        external_id:
+          type: "string"
+          example: "TX-1794387600-ABCD"
+        donation_type:
+          $ref: "#/components/schemas/DonationType"
+        breakdown:
+          $ref: "#/components/schemas/CheckoutBreakdown"
+        payment_info:
+          type: "object"
+          properties:
+            qr_string:
+              type: "string"
+            expires_at:
+              type: "string"
+              format: "date-time"
+
+    TransparencyFeedPost:
+      type: "object"
+      properties:
+        id:
+          type: "string"
+        foundation_id:
+          type: "string"
+          example: "44444444-4444-4444-8444-444444444444"
+        foundation_name:
+          type: "string"
+          example: "Yayasan Pendidikan Anak Nusantara"
+        foundation_handle:
+          type: "string"
+          example: "pendidikan_nusantara"
+        pub_kemensos_number:
+          type: "string"
+          example: "PUB-KEMENSOS/312/2026"
+        is_verified:
+          type: "boolean"
+          example: true
+        streamer_username:
+          type: "string"
+          example: "windah_gaming"
+        campaign_title:
+          type: "string"
+          example: "Renovasi Ruang Kelas & Buku Bacaan Sekolah Pelosok"
+        session_title:
+          type: "string"
+          example: "24 Jam Marathon Charity Stream Bangun Sekolah Pelosok"
+        category:
+          type: "string"
+          example: "DISBURSEMENT"
+        amount:
+          type: "integer"
+          format: "int64"
+          example: 15000000
+        collected_amount:
+          type: "integer"
+          format: "int64"
+          example: 30000000
+        target_amount:
+          type: "integer"
+          format: "int64"
+          example: 50000000
+        bank_info:
+          type: "string"
+          example: "BRI 012301002938301 a.n. YAYASAN PENDIDIKAN ANAK NUSANTARA"
+        disbursement_ref:
+          type: "string"
+          example: "disb_xnd_ypan_20261111_01"
+        caption:
+          type: "string"
+          example: "Penyaluran tahap kedua untuk pembelian meja dan kursi belajar telah diterima di lokasi sekolah."
+        audit_reply_note:
+          type: "string"
+          example: "Diverifikasi oleh Dual-Ledger Engine (0% komisi platform)."
+        media:
+          type: "array"
+          items:
+            type: "object"
+            properties:
+              id:
+                type: "string"
+              media_type:
+                type: "string"
+                example: "DOCUMENT"
+              title:
+                type: "string"
+                example: "Bukti Transfer Escrow BRI.pdf"
+              subtitle:
+                type: "string"
+                example: "Lampiran mutasi pencairan Xendit Disbursement"
+              file_url:
+                type: "string"
+                example: "/docs/audit/disb_xnd_ypan_20261111_01.pdf"
+              file_size:
+                type: "string"
+                example: "1,2 MB"
+              doc_reference:
+                type: "string"
+                example: "XND-DISB/2026/9901"
+              preview_kind:
+                type: "string"
+                example: "TRANSFER_SLIP"
+
+paths:
+  /api/v1/health:
+    get:
+      tags:
+        - "01. Health"
+      summary: "1. Cek status server & koneksi database Supabase"
+      operationId: "getHealth"
+      responses:
+        "200":
+          description: "Layanan aktif"
+
+  /api/v1/auth/register:
+    post:
+      tags:
+        - "02. Auth"
+      summary: "1. Registrasi pengguna baru (USER, STREAMER, atau FOUNDATION_ADMIN)"
+      operationId: "registerUser"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "username"
+                - "email"
+                - "password"
+              properties:
+                username:
+                  type: "string"
+                email:
+                  type: "string"
+                  format: "email"
+                password:
+                  type: "string"
+                role:
+                  $ref: "#/components/schemas/UserRole"
+                personal_milestone_title:
+                  type: "string"
+                personal_target_amount:
+                  type: "integer"
+                  format: "int64"
+            example:
+              username: "kreator_baru"
+              email: "kreator_baru@example.com"
+              password: "password123"
+              role: "STREAMER"
+              personal_milestone_title: "Target Kamera Streaming Baru"
+              personal_target_amount: 10000000
+      responses:
+        "201":
+          description: "Akun berhasil dibuat"
+
+  /api/v1/auth/login:
+    post:
+      tags:
+        - "02. Auth"
+      summary: "2. Login dengan username atau email (Contoh akun Streamer)"
+      operationId: "loginUser"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "username"
+                - "password"
+              properties:
+                username:
+                  type: "string"
+                password:
+                  type: "string"
+            example:
+              username: "windah_gaming"
+              password: "streamer123"
+      responses:
+        "200":
+          description: "Login berhasil"
+
+  /api/v1/auth/me:
+    get:
+      tags:
+        - "02. Auth"
+      summary: "3. Ambil profil pengguna yang sedang login beserta klaim JWT"
+      operationId: "getMe"
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: "Data pengguna aktif"
+
+  /api/v1/auth/refresh:
+    post:
+      tags:
+        - "02. Auth"
+      summary: "4. Perbarui pasangan Access Token dan Refresh Token"
+      operationId: "refreshToken"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                refresh_token:
+                  type: "string"
+            example:
+              refresh_token: "tempelkan_refresh_token_dari_response_login"
+      responses:
+        "200":
+          description: "Token berhasil diperbarui"
+
+  /api/v1/auth/change-password:
+    post:
+      tags:
+        - "02. Auth"
+      summary: "5. Ganti password akun yang sedang login"
+      operationId: "changePassword"
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "current_password"
+                - "new_password"
+              properties:
+                current_password:
+                  type: "string"
+                new_password:
+                  type: "string"
+            example:
+              current_password: "streamer123"
+              new_password: "streamer123"
+      responses:
+        "200":
+          description: "Password berhasil diperbarui"
+
+  /api/v1/auth/rotate-stream-key:
+    post:
+      tags:
+        - "02. Auth"
+      summary: "6. Rotasi OBS Stream Key streamer"
+      operationId: "rotateStreamKey"
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                user_id:
+                  type: "string"
+            example:
+              user_id: "33333333-3333-4333-8333-333333333333"
+      responses:
+        "200":
+          description: "OBS Stream Key berhasil dirotasi"
+
+  /api/v1/auth/logout:
+    post:
+      tags:
+        - "02. Auth"
+      summary: "7. Logout dan cabut sesi token JWT"
+      operationId: "logoutUser"
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                refresh_token:
+                  type: "string"
+            example:
+              refresh_token: ""
+      responses:
+        "200":
+          description: "Logout berhasil"
+
+  /api/v1/users:
+    get:
+      tags:
+        - "03. Users & Donors"
+      summary: "1. Daftar seluruh pengguna terdaftar"
+      operationId: "listUsers"
+      responses:
+        "200":
+          description: "Daftar pengguna"
+
+  /api/v1/donor/history:
+    get:
+      tags:
+        - "03. Users & Donors"
+      summary: "2. Riwayat transaksi donasi berdasarkan email donatur"
+      operationId: "getDonorHistory"
+      parameters:
+        - in: "query"
+          name: "email"
+          required: true
+          schema:
+            type: "string"
+            format: "email"
+          example: "budi@example.com"
+      responses:
+        "200":
+          description: "Daftar transaksi donatur"
+
+  /api/v1/checkout/preview:
+    post:
+      tags:
+        - "04. Checkout & Webhooks"
+      summary: "1. Preview simulasi perhitungan Split Payment"
+      operationId: "previewCheckout"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutRequest"
+            example:
+              streamer_username: "windah_gaming"
+              charity_session_id: "550e8400-e29b-41d4-a716-446655440000"
+              donor_name: "Budi Santoso"
+              donor_email: "budi@example.com"
+              message: "Semangat bang streamnya!"
+              streamer_amount: 50000
+              charity_amount: 100000
+              platform_tip_amount: 5000
+              cover_pg_fee: true
+              payment_method: "QRIS"
+      responses:
+        "200":
+          description: "Hasil simulasi split breakdown"
+
+  /api/v1/checkout:
+    post:
+      tags:
+        - "04. Checkout & Webhooks"
+      summary: "2. Buat tagihan donasi QRIS dengan Xendit Split Rule"
+      operationId: "createCheckout"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutRequest"
+            example:
+              streamer_username: "windah_gaming"
+              charity_session_id: "550e8400-e29b-41d4-a716-446655440000"
+              donor_name: "Budi Santoso"
+              donor_email: "budi@example.com"
+              message: "Semangat bang streamnya, semoga berkah untuk adik-adik di sana!"
+              streamer_amount: 50000
+              charity_amount: 100000
+              platform_tip_amount: 5000
+              cover_pg_fee: true
+              payment_method: "QRIS"
+      responses:
+        "201":
+          description: "Tagihan QRIS berhasil dibuat (Salin external_id dari response)"
+
+  /api/v1/sandbox/simulate-payment:
+    post:
+      tags:
+        - "04. Checkout & Webhooks"
+      summary: "3. Simulasikan pelunasan tagihan QRIS (gunakan external_id dari Checkout)"
+      operationId: "simulateSandboxPayment"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "external_id"
+              properties:
+                external_id:
+                  type: "string"
+            example:
+              external_id: "TX-1794387600-ABCD"
+      responses:
+        "200":
+          description: "Transaksi berhasil dilunasi & Dual-Ledger diperbarui"
+
+  /api/v1/webhooks/xendit:
+    post:
+      tags:
+        - "04. Checkout & Webhooks"
+      summary: "4. Callback Webhook Xendit langsung (dengan header x-callback-token)"
+      operationId: "handleXenditWebhook"
+      parameters:
+        - in: "header"
+          name: "x-callback-token"
+          required: true
+          schema:
+            type: "string"
+          example: "xnd_webhook_verification_token_2026"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "external_id"
+                - "status"
+              properties:
+                id:
+                  type: "string"
+                external_id:
+                  type: "string"
+                status:
+                  type: "string"
+                amount:
+                  type: "integer"
+                  format: "int64"
+                paid_at:
+                  type: "string"
+            example:
+              id: "qr_xendit_invoice_001"
+              external_id: "TX-1794387600-ABCD"
+              status: "PAID"
+              amount: 156085
+              paid_at: "2026-11-11T09:30:00Z"
+      responses:
+        "200":
+          description: "Webhook berhasil diproses (idempoten)"
+
+  /api/v1/streamers/{username}:
+    get:
+      tags:
+        - "05. Streamers"
+      summary: "1. Profil publik streamer beserta sesi aktif dan dual leaderboard"
+      operationId: "getStreamerProfile"
+      parameters:
+        - in: "path"
+          name: "username"
+          required: true
+          schema:
+            type: "string"
+          example: "windah_gaming"
+      responses:
+        "200":
+          description: "Profil publik streamer"
+
+  /api/v1/streamers/{username}/dashboard:
+    get:
+      tags:
+        - "05. Streamers"
+      summary: "2. Data dasbor internal streamer (Butuh Token STREAMER / SUPER_ADMIN)"
+      operationId: "getStreamerDashboard"
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: "path"
+          name: "username"
+          required: true
+          schema:
+            type: "string"
+          example: "windah_gaming"
+      responses:
+        "200":
+          description: "Data lengkap dasbor streamer"
+
+  /api/v1/streamers/{username}/milestone:
+    patch:
+      tags:
+        - "05. Streamers"
+      summary: "3. Ubah judul dan target milestone pribadi streamer"
+      operationId: "updateStreamerMilestone"
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: "path"
+          name: "username"
+          required: true
+          schema:
+            type: "string"
+          example: "windah_gaming"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "personal_milestone_title"
+                - "personal_target_amount"
+              properties:
+                personal_milestone_title:
+                  type: "string"
+                personal_target_amount:
+                  type: "integer"
+                  format: "int64"
+            example:
+              personal_milestone_title: "Upgrade PC Streaming & Audio Studio"
+              personal_target_amount: 18000000
+      responses:
+        "200":
+          description: "Milestone berhasil diperbarui"
+
+  /api/v1/streamers/{username}/tax-recap:
+    get:
+      tags:
+        - "05. Streamers"
+      summary: "4. Rekapitulasi pajak penghasilan (SPT PPh) kreator"
+      operationId: "getStreamerTaxRecap"
+      parameters:
+        - in: "path"
+          name: "username"
+          required: true
+          schema:
+            type: "string"
+          example: "windah_gaming"
+      responses:
+        "200":
+          description: "Laporan pajak kreator"
+
+  /api/v1/transparency:
+    get:
+      tags:
+        - "06. Transparency"
+      summary: "1. Laporan transparansi publik global seluruh platform"
+      operationId: "getGlobalTransparency"
+      responses:
+        "200":
+          description: "Laporan transparansi publik"
+
+  /api/v1/transparency/{username}:
+    get:
+      tags:
+        - "06. Transparency"
+      summary: "2. Laporan transparansi publik untuk streamer tertentu"
+      operationId: "getStreamerTransparency"
+      parameters:
+        - in: "path"
+          name: "username"
+          required: true
+          schema:
+            type: "string"
+          example: "windah_gaming"
+      responses:
+        "200":
+          description: "Laporan transparansi publik streamer"
+
+  /api/v1/transparency/posts:
+    post:
+      tags:
+        - "06. Transparency"
+      summary: "3. Buat pos laporan transparansi penyaluran dana amal"
+      operationId: "createTransparencyPostGlobal"
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransparencyFeedPost"
+      responses:
+        "201":
+          description: "Pos transparansi berhasil dibuat"
+
+  /api/v1/transparency/{username}/posts:
+    post:
+      tags:
+        - "06. Transparency"
+      summary: "4. Buat pos laporan transparansi untuk streamer tertentu"
+      operationId: "createTransparencyPostStreamer"
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: "path"
+          name: "username"
+          required: true
+          schema:
+            type: "string"
+          example: "windah_gaming"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransparencyFeedPost"
+      responses:
+        "201":
+          description: "Pos transparansi berhasil dibuat"
+
+  /api/v1/donation-links:
+    get:
+      tags:
+        - "07. Donation Links"
+      summary: "1. Daftar custom link donasi"
+      operationId: "listDonationLinks"
+      parameters:
+        - in: "query"
+          name: "username"
+          required: false
+          schema:
+            type: "string"
+          example: "windah_gaming"
+      responses:
+        "200":
+          description: "Daftar custom link donasi"
+    post:
+      tags:
+        - "07. Donation Links"
+      summary: "3. Buat custom link donasi baru (Butuh Token STREAMER / SUPER_ADMIN)"
+      operationId: "createDonationLink"
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "code"
+                - "title"
+              properties:
+                code:
+                  type: "string"
+                charity_session_id:
+                  type: "string"
+                title:
+                  type: "string"
+                welcome_message:
+                  type: "string"
+                default_mode:
+                  $ref: "#/components/schemas/DonationType"
+                default_streamer_amount:
+                  type: "integer"
+                  format: "int64"
+                default_charity_amount:
+                  type: "integer"
+                  format: "int64"
+            example:
+              code: "windah-mabar-amal"
+              charity_session_id: "550e8400-e29b-41d4-a716-446655440000"
+              title: "Mabar Amal Spesial Akhir Pekan"
+              welcome_message: "Terima kasih sudah berdonasi untuk adik-adik sekolah pelosok!"
+              default_mode: "HYBRID_SPLIT"
+              default_streamer_amount: 25000
+              default_charity_amount: 75000
+      responses:
+        "201":
+          description: "Link donasi berhasil dibuat"
+
+  /api/v1/donation-links/{code}:
+    get:
+      tags:
+        - "07. Donation Links"
+      summary: "2. Ambil detail custom link donasi aktif berdasarkan kode slug"
+      operationId: "getDonationLinkByCode"
+      parameters:
+        - in: "path"
+          name: "code"
+          required: true
+          schema:
+            type: "string"
+          example: "windah-charity-sekolah"
+      responses:
+        "200":
+          description: "Detail link donasi dan profil streamer"
+
+  /api/v1/donation-links/{id}/toggle:
+    patch:
+      tags:
+        - "07. Donation Links"
+      summary: "4. Aktifkan / nonaktifkan custom link donasi"
+      operationId: "toggleDonationLink"
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: "path"
+          name: "id"
+          required: true
+          schema:
+            type: "string"
+          example: "880e8400-e29b-41d4-a716-446655440000"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "is_active"
+              properties:
+                is_active:
+                  type: "boolean"
+            example:
+              is_active: true
+      responses:
+        "200":
+          description: "Status link berhasil diperbarui"
+
+  /api/v1/foundations:
+    get:
+      tags:
+        - "08. Foundations & Campaigns"
+      summary: "1. Daftar seluruh mitra yayasan"
+      operationId: "listFoundations"
+      responses:
+        "200":
+          description: "Daftar yayasan"
+    post:
+      tags:
+        - "08. Foundations & Campaigns"
+      summary: "2. Daftarkan mitra yayasan baru (Butuh Token FOUNDATION_ADMIN / SUPER_ADMIN)"
+      operationId: "createFoundation"
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "name"
+                - "pub_kemensos_number"
+                - "bank_code"
+                - "bank_account_number"
+                - "bank_account_holder"
+              properties:
+                name:
+                  type: "string"
+                pub_kemensos_number:
+                  type: "string"
+                bank_code:
+                  type: "string"
+                bank_account_number:
+                  type: "string"
+                bank_account_holder:
+                  type: "string"
+            example:
+              name: "Yayasan Harapan Cerdas Indonesia"
+              pub_kemensos_number: "PUB-KEMENSOS/777/2026"
+              bank_code: "MANDIRI"
+              bank_account_number: "1300012345678"
+              bank_account_holder: "YAYASAN HARAPAN CERDAS INDONESIA"
+      responses:
+        "201":
+          description: "Yayasan berhasil didaftarkan"
+
+  /api/v1/admin/foundations/{id}/verify:
+    patch:
+      tags:
+        - "08. Foundations & Campaigns"
+      summary: "3. Verifikasi legalitas yayasan & buat Xendit Sub-Account (Butuh Token SUPER_ADMIN)"
+      operationId: "verifyFoundation"
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: "path"
+          name: "id"
+          required: true
+          schema:
+            type: "string"
+          example: "44444444-4444-4444-8444-444444444444"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                is_verified:
+                  type: "boolean"
+            example:
+              is_verified: true
+      responses:
+        "200":
+          description: "Status verifikasi yayasan diperbarui"
+
+  /api/v1/admin/streamers/{id}/verify:
+    patch:
+      tags:
+        - "08. Foundations & Campaigns"
+      summary: "4. Verifikasi KYC streamer & buat Xendit Sub-Account (Butuh Token SUPER_ADMIN)"
+      operationId: "verifyStreamer"
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: "path"
+          name: "id"
+          required: true
+          schema:
+            type: "string"
+          example: "33333333-3333-4333-8333-333333333333"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                is_kyc_verified:
+                  type: "boolean"
+            example:
+              is_kyc_verified: true
+      responses:
+        "200":
+          description: "Status KYC streamer diperbarui"
+
+  /api/v1/campaigns:
+    get:
+      tags:
+        - "08. Foundations & Campaigns"
+      summary: "5. Daftar seluruh kampanye induk amal"
+      operationId: "listCampaigns"
+      responses:
+        "200":
+          description: "Daftar kampanye"
+    post:
+      tags:
+        - "08. Foundations & Campaigns"
+      summary: "6. Buat kampanye induk amal baru (Butuh Token FOUNDATION_ADMIN / SUPER_ADMIN)"
+      operationId: "createCampaign"
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "foundation_id"
+                - "title"
+                - "target_amount"
+              properties:
+                foundation_id:
+                  type: "string"
+                title:
+                  type: "string"
+                slug:
+                  type: "string"
+                target_amount:
+                  type: "integer"
+                  format: "int64"
+                end_date:
+                  type: "string"
+            example:
+              foundation_id: "44444444-4444-4444-8444-444444444444"
+              title: "Pengadaan Perpustakaan Digital 20 Desa"
+              slug: "perpustakaan-digital-20-desa"
+              target_amount: 75000000
+              end_date: "2027-03-01T00:00:00Z"
+      responses:
+        "201":
+          description: "Kampanye berhasil dibuat"
+
+  /api/v1/sessions:
+    post:
+      tags:
+        - "08. Foundations & Campaigns"
+      summary: "7. Buka sesi sub-kampanye amal streamer (Butuh Token STREAMER / SUPER_ADMIN)"
+      operationId: "createSession"
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "campaign_id"
+                - "session_title"
+                - "session_target_amount"
+              properties:
+                streamer_id:
+                  type: "string"
+                campaign_id:
+                  type: "string"
+                session_title:
+                  type: "string"
+                session_target_amount:
+                  type: "integer"
+                  format: "int64"
+            example:
+              streamer_id: "33333333-3333-4333-8333-333333333333"
+              campaign_id: "660e8400-e29b-41d4-a716-446655440000"
+              session_title: "Live Charity Marathon Bangun Sekolah Pelosok"
+              session_target_amount: 50000000
+      responses:
+        "201":
+          description: "Sesi amal streamer berhasil dibuka"
+
+  /api/v1/wallets:
+    get:
+      tags:
+        - "09. Wallets, Ledger & Payouts"
+      summary: "1. Daftar seluruh dompet Dual-Ledger"
+      operationId: "listWallets"
+      responses:
+        "200":
+          description: "Daftar dompet"
+
+  /api/v1/ledger:
+    get:
+      tags:
+        - "09. Wallets, Ledger & Payouts"
+      summary: "2. Daftar mutasi buku besar immutable (Ledger Entries)"
+      operationId: "listLedger"
+      parameters:
+        - in: "query"
+          name: "wallet_id"
+          required: false
+          schema:
+            type: "string"
+          example: ""
+      responses:
+        "200":
+          description: "Daftar entri buku besar"
+
+  /api/v1/payouts:
+    get:
+      tags:
+        - "09. Wallets, Ledger & Payouts"
+      summary: "3. Daftar riwayat penarikan saldo dan pencairan dana escrow"
+      operationId: "listPayouts"
+      parameters:
+        - in: "query"
+          name: "owner_id"
+          required: false
+          schema:
+            type: "string"
+          example: "33333333-3333-4333-8333-333333333333"
+      responses:
+        "200":
+          description: "Daftar payout"
+    post:
+      tags:
+        - "09. Wallets, Ledger & Payouts"
+      summary: "4. Cairkan dana dompet ke rekening bank via Xendit Disbursement"
+      operationId: "createPayout"
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "owner_id"
+                - "amount"
+                - "bank_code"
+                - "bank_account_number"
+                - "bank_account_holder"
+              properties:
+                owner_id:
+                  type: "string"
+                payout_type:
+                  $ref: "#/components/schemas/PayoutType"
+                amount:
+                  type: "integer"
+                  format: "int64"
+                bank_code:
+                  type: "string"
+                bank_account_number:
+                  type: "string"
+                bank_account_holder:
+                  type: "string"
+                notes:
+                  type: "string"
+            example:
+              owner_id: "33333333-3333-4333-8333-333333333333"
+              payout_type: "STREAMER_WITHDRAWAL"
+              amount: 25000
+              bank_code: "BCA"
+              bank_account_number: "1234567890"
+              bank_account_holder: "WINDAH BASUDARA"
+              notes: "Penarikan saldo tip pribadi"
+      responses:
+        "201":
+          description: "Pencairan berhasil diproses"
+
+  /api/v1/overlay/{stream_key}/state:
+    get:
+      tags:
+        - "10. OBS Overlay"
+      summary: "1. Ambil state awal OBS Browser Source berdasarkan stream_key"
+      operationId: "getOverlayState"
+      parameters:
+        - in: "path"
+          name: "stream_key"
+          required: true
+          schema:
+            type: "string"
+          example: "990e8400-e29b-41d4-a716-446655440000"
+      responses:
+        "200":
+          description: "State awal overlay OBS"
+
+  /api/v1/overlay/{stream_key}/events:
+    get:
+      tags:
+        - "10. OBS Overlay"
+      summary: "2. Ambil hingga 50 event alert terakhir di memori hub"
+      operationId: "getOverlayEvents"
+      parameters:
+        - in: "path"
+          name: "stream_key"
+          required: true
+          schema:
+            type: "string"
+          example: "990e8400-e29b-41d4-a716-446655440000"
+      responses:
+        "200":
+          description: "Daftar event overlay terakhir"
+
+  /api/v1/overlay/{stream_key}/test-alert:
+    post:
+      tags:
+        - "10. OBS Overlay"
+      summary: "3. Picu pengiriman simulasi alert donasi ke WebSocket OBS"
+      operationId: "triggerOverlayTestAlert"
+      parameters:
+        - in: "path"
+          name: "stream_key"
+          required: true
+          schema:
+            type: "string"
+          example: "990e8400-e29b-41d4-a716-446655440000"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                donation_category:
+                  $ref: "#/components/schemas/DonationType"
+                donor_name:
+                  type: "string"
+                message:
+                  type: "string"
+                streamer_tip:
+                  type: "integer"
+                  format: "int64"
+                charity_donation:
+                  type: "integer"
+                  format: "int64"
+            example:
+              donation_category: "HYBRID_SPLIT"
+              donor_name: "Penonton Hoppscotch"
+              message: "Tes alert OBS langsung dari Hoppscotch!"
+              streamer_tip: 50000
+              charity_donation: 100000
+      responses:
+        "200":
+          description: "Simulasi alert berhasil dikirim"
