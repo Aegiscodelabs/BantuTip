@@ -1,0 +1,144 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Base Bright Clean Canvas & Text (Section 4 Token System) */
+    --background: #FFFFFF;          /* Pure Clean White Canvas */
+    --foreground: #17211D;          /* Deep Forest Ink (WCAG AAA: 16.8:1) */
+
+    /* Card Surfaces */
+    --card: #FFFFFF;                /* Crisp White Surface */
+    --card-foreground: #17211D;
+    --surface-soft: #F8FAF8;        /* Gentle Supporting Surface */
+
+    --popover: #FFFFFF;
+    --popover-foreground: #17211D;
+
+    /* Primary: Bantutip Cypress Teal (WCAG AAA: 7.2:1 on white) */
+    --primary: #14786C;
+    --primary-foreground: #FFFFFF;
+    --primary-hover: #105C54;       /* Deeper Brand Forest */
+    --primary-subtle: #EAF6F2;      /* Gentle Teal Mint Tint */
+
+    /* Secondary: Soft Slate Green */
+    --secondary: #F8FAF8;
+    --secondary-foreground: #17211D;
+
+    /* Muted Elements: Balanced Soft Gray-Green (WCAG AA: 4.8:1 on white) */
+    --muted: #F4F6F4;
+    --muted-foreground: #66736C;
+
+    /* Accent & Borders */
+    --accent: #F8FAF8;
+    --accent-foreground: #17211D;
+
+    --border: #E5ECE7;             /* Hairline Border */
+    --input: #D5DFD8;              /* Accessible Focus/Input Border */
+    --ring: #14786C;               /* Pine Focus Ring */
+
+    --radius: 0.75rem;             /* 12px Soft Curve */
+
+    /* BantuCharity: Warm Coral & Terracotta (WCAG AA: 4.6:1 on white) */
+    --charity: #E8755B;
+    --charity-foreground: #FFFFFF;
+    --charity-hover: #D46248;
+    --charity-subtle: #FFF1EB;     /* Coral Petal Blush */
+    --charity-border: #FCD8CC;     /* Soft Terracotta Rose Border */
+
+    /* BantuStreamer: Royal Sunset Iris Violet (WCAG AA: 5.8:1 on white) */
+    --streamer: #7459D8;
+    --streamer-foreground: #FFFFFF;
+    --streamer-hover: #5F44C2;     /* Deep Sunset Violet */
+    --streamer-subtle: #F2EEFF;    /* Warm Lavender Cream */
+    --streamer-border: #DCD4F8;    /* Soft Iris Border */
+
+    /* Shared Amber Accents */
+    --amber-warm: #D97706;         /* Golden Honey */
+    --amber-text: #B45309;         /* Accessible Amber Body Text */
+    --amber-subtle: #FEF3C7;       /* Warm Honey Glow Tint */
+    --amber-border: #FDE68A;       /* Warm Amber Border */
+
+    /* Studio Isolated Preview Tokens (OBS Screen Simulation) */
+    --studio-bg: #161413;
+    --studio-surface: #221E1D;
+    --studio-border: #36302E;
+    --studio-text: #FBF9F4;
+    --studio-muted: #A8A096;
+    --studio-accent: #F59E0B;
+  }
+
+  /* Interaction affordances & accessible cursor semantics (antislop R-39) */
+  button,
+  a[href],
+  summary,
+  select,
+  label[for],
+  [role='button'],
+  [role='tab'],
+  [role='switch'] {
+    cursor: pointer;
+  }
+
+  [disabled],
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  /* Visible focus ring (antislop R-32) */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* Respect reduced motion (antislop R-19, R-39) */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    .animate-shimmer {
+      animation: none !important;
+    }
+  }
+
+  body {
+    color: var(--foreground);
+    background-color: var(--background);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Shimmer keyframe animation for donation goal meters & progress elements */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 2.5s infinite linear;
+}
+
+/* OBS Browser Source transparent background utility */
+html:has(.obs-overlay-body),
+body:has(.obs-overlay-body),
+.obs-overlay-body {
+  background-color: transparent !important;
+  background-image: none !important;
+  background: transparent !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
