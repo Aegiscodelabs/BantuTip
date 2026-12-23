@@ -26,3 +26,15 @@
     animation: none !important;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion-entrance] {
+    animation: content-entrance 240ms ease-out;
+  }
+  @keyframes content-entrance {
+    from {
+      opacity: 0.84;
+      transform: translateY(8px);
+    }
+  }
+}

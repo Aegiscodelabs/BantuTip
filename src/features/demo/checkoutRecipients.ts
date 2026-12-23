@@ -7,7 +7,7 @@ export function campaignRecipient(slug: CampaignSlug): CheckoutRecipient {
   return {
     name: campaign.name,
     subtitle: campaign.foundation + ' · Charity',
-    thumbnail: slug === 'air-bersih-untuk-sumba' ? '/demo/air.png' : undefined,
+    thumbnail: slug === 'air-bersih-untuk-sumba' ? { src: '/demo/air.png', width: 72, height: 41 } : undefined,
     detailRoute,
     secondaryAction: { href: detailRoute + '#transparansi', label: 'Lihat penggunaan dana' },
     attemptId: slug === 'air-bersih-untuk-sumba' ? 'BT-DEMO-C01' : 'BT-DEMO-C02',
@@ -21,7 +21,7 @@ export function streamerRecipient(username: StreamerSlug): CheckoutRecipient {
   return {
     name: streamer.name,
     subtitle: '@' + username + ' · Streamer',
-    thumbnail: username === 'rakalive' ? '/demo/raka.jpg' : '/demo/studio.jpg',
+    thumbnail: username === 'rakalive' ? { src: '/demo/raka.jpg', width: 72, height: 108 } : { src: '/demo/studio.jpg', width: 72, height: 48 },
     detailRoute,
     secondaryAction: { href: detailRoute + '#pendukung', label: 'Lihat pendukung' },
     attemptId: username === 'rakalive' ? 'BT-DEMO-S01' : 'BT-DEMO-S02',

@@ -132,7 +132,7 @@ function CharityCard({
     <article className="demo-card explore-card explore-charity">
       <div className="ck-illustration">
         {slug === 'sekolah-pelita' ? (
-          <Image src="/ck/school.svg" alt="" width={196} height={112} />
+          <Image src="/ck/school.svg" alt="" width={196} height={92} priority />
         ) : (
           <Droplets size={88} />
         )}

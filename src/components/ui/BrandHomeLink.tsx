@@ -15,9 +15,9 @@ export function BrandHomeLink({ className, compact = false, children }: {
         src={compact ? '/ck/simbol.svg' : '/ck/cengkring.svg'}
         alt=""
         width={compact ? 32 : 176}
-        height={compact ? 32 : 48}
+        height={compact ? 32 : 30}
         className="block h-auto shrink-0"
-        loading="eager"
+        priority
       />
       {children}
     </Link>

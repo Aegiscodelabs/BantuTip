@@ -29,7 +29,7 @@ function Photo({
 }) {
   return (
     <div className={'demo-photo ' + className}>
-      <Image src={src} alt={alt} fill sizes="(max-width: 767px) 94vw, 640px" />
+      <Image src={src} alt={alt} fill priority sizes="(max-width: 767px) 94vw, 640px" />
     </div>
   );
 }

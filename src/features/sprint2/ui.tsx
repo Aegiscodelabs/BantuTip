@@ -115,7 +115,7 @@ export function useAction() {
 export function Brand() {
   return (
     <Link href="/" className="s2-brand" aria-label="Cengkring, beranda">
-      <Image src="/ck/cengkring.svg" width={160} height={41} alt="" priority />
+      <Image src="/ck/cengkring.svg" width={160} height={27} alt="" priority />
     </Link>
   );
 }

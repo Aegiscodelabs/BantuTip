@@ -20,7 +20,7 @@ const headlines = { amount:'Dukungan kecil, berarti besar.', qris:'Bayar dengan 
 export type CheckoutRecipient = {
   name: string;
   subtitle: string;
-  thumbnail?: string;
+  thumbnail?: { src: string; width: number; height: number };
   detailRoute: string;
   secondaryAction: { href: string; label: string };
   attemptId: string;
@@ -66,7 +66,12 @@ export function Checkout({ recipient: target, requestedState, classic = false }:
     return () => window.clearInterval(interval);
   }, [state, key, router, checkPath]);
 
-  const recipient = <div className="demo-inline demo-recipient">{target.thumbnail && <Image src={target.thumbnail} alt="" width={72} height={58} />}<div><h3>{target.name}</h3><small>{target.subtitle}</small></div></div>;
+  const recipient = (
+    <div className="demo-inline demo-recipient">
+      {target.thumbnail && <Image {...target.thumbnail} alt="" priority />}
+      <div><h3>{target.name}</h3><small>{target.subtitle}</small></div>
+    </div>
+  );
   const money = <><div className="demo-between"><span>Dukungan untuk penerima</span><strong>{rupiah(amount)}</strong></div><div className="demo-between"><span>Biaya layanan · simulasi</span><strong>{rupiah(fee)}</strong></div><div className="demo-between demo-total"><span>Total bayar</span><strong>{rupiah(amount + fee)}</strong></div></>;
 
   return <Shell title={titles[state]}><MotionEntrance key={state} className="demo-stack demo-checkout demo-shared-checkout">
