@@ -1,83 +1,105 @@
-# SplitStream : Platform SaaS Hybrid Monetisasi Streamer & Galang Dana Amal (MVP v1.0)
+# Bantutip — MVP 2 Documentation
 
-Implementasi penuh dari **Specification-Driven Document (SDD) v1.0** untuk memisahkan uang *tip* pribadi kreator dan dana amal yayasan terverifikasi sejak dari halaman *checkout* penonton hingga *Dual-Ledger* PostgreSQL, *Xendit XenPlatform Split Payment*, dan *Real-Time OBS Browser Source Overlay*.
+> Current scope: Next.js frontend for the Bantutip marketing experience and OBS Overlay Customization Studio.
+> Backend implementation is explicitly out of scope for this phase.
 
----
+## Start here
 
-## 1. Struktur Proyek (Clean Architecture)
+1. [`AGENTS.md`](./AGENTS.md) — instructions for AI coding agents and contributors.
+2. [`docs/product/PRD.md`](./docs/product/PRD.md) — product requirements and MVP boundaries.
+3. [`docs/architecture/ARCHITECTURE.md`](./docs/architecture/ARCHITECTURE.md) — frontend architecture and future Go integration boundary.
+4. [`docs/design/UX-UI-GUIDELINES.md`](./docs/design/UX-UI-GUIDELINES.md) — design principles and page narratives.
+5. [`docs/development/DEVELOPMENT-RULES.md`](./docs/development/DEVELOPMENT-RULES.md) — coding and workflow rules.
+6. [`docs/integrations/API-CONTRACT.md`](./docs/integrations/API-CONTRACT.md) — proposed future API and realtime contracts; not implemented yet.
+7. [`docs/qa/TESTING-AND-DOD.md`](./docs/qa/TESTING-AND-DOD.md) — test strategy and definition of done.
+8. [`docs/ROADMAP.md`](./docs/ROADMAP.md) — implementation sequence and explicit non-goals.
 
-```text
-.
-├── cmd/
-│   └── api/
-│       └── main.go                      # Entry point Golang API & WebSocket server
-├── internal/
-│   ├── config/
-│   │   └── config.go                    # Konfigurasi ENV, DB, JWT, dan Xendit
-│   ├── domain/
-│   │   ├── transaction.go               # Entitas transaksi, alokasi, dan kontrak Repository
-│   │   ├── wallet.go                    # Entitas user, yayasan, kampanye, sesi, dompet, ledger, payout
-│   │   └── overlay.go                   # Struktur payload JSON WebSocket & OBS Overlay
-│   ├── repository/
-│   │   └── postgres/
-│   │       ├── postgres_repo.go         # Query PostgreSQL ACID dengan SELECT ... FOR UPDATE
-│   │       └── store_repo.go            # Transactional store terintegrasi untuk sandbox & unit test
-│   ├── usecase/
-│   │   ├── checkout_uc.go               # Kalkulator Split Allocation (BIGINT) & pembuatan QRIS
-│   │   ├── checkout_uc_test.go          # Unit test rumus keuangan SDD & idempotensi webhook
-│   │   ├── webhook_uc.go                # Handler mutasi Dual-Ledger & pemicu WebSocket asinkron
-│   │   └── platform_uc.go               # Manajemen yayasan, kampanye, sesi, pajak PPh, transparansi
-│   └── delivery/
-│       ├── http/
-│       │   ├── handler.go               # REST API Endpoints (/api/v1/*)
-│       │   └── jwt.go                   # Autentikasi JWT HS256
-│       └── ws/
-│           └── hub.go                   # RFC 6455 WebSocket Hub & Room per OBS Stream Key
-├── pkg/
-│   ├── xenditclient/
-│   │   └── client.go                    # Wrapper Xendit Sub-Account (OWNED), Split Rule, QRIS, Disbursement
-│   └── validator/
-│       └── validator.go                 # Validasi payload Checkout
-├── migrations/
-│   └── 001_init_schema.sql              # Skema DDL PostgreSQL (8 tabel inti + tabel payouts)
-├── frontend/                            # Aplikasi Next.js (App Router), Tailwind CSS, Framer Motion, Howler.js
-│   ├── public/sounds/                   # File audio chime alert OBS (Personal, Charity, Hybrid)
-│   └── src/
-│       ├── app/
-│       │   ├── page.tsx                 # FR-01 & FR-02: Single Checkout Split Allocation & Dual Milestone
-│       │   ├── dashboard/page.tsx       # FR-03 & Bagian 8: Dasbor Kreator, Yayasan, Super Admin, SPT Pajak
-│       │   ├── overlay/[stream_key]/    # FR-04 & Bagian 7: OBS Browser Source (FIFO Queue & Real-Time WS)
-│       │   └── transparency/[username]/ # FR-05: Halaman Transparansi Publik Pasca-Stream
-│       ├── components/Navbar.tsx        # Navigasi responsif & Light/Dark mode toggle
-│       └── lib/api.ts                   # Helper kalkulasi split client-side & kontrol audio Howler.js
-├── docker-compose.yml                   # Layanan PostgreSQL 16 & Redis 7
-└── .env.example                         # Contoh konfigurasi variabel lingkungan
-```
+## Current product model
 
----
+**Bantutip** is the parent product with two support campaigns:
 
-## 2. Alasan Keputusan Visual & Teknis (R-31 Documentation)
+- **BantuCharity** — support for meaningful social campaigns.
+- **BantuStreamer** — audience support and appreciation for streamers.
 
-* **Status Arahan Desain (R-37):** Proyek dibangun tanpa `DESIGN.md` eksternal sehingga dilabeli secara eksplisit sebagai *Draft without direction* dengan dial `ENERGY 1 / RHYTHM 1 / MOTION 1`.
-* **Palet Warna (R-01, R-25, R-29):** Menggunakan palet kertas buku besar (`#F8F7F4` dan `#FFFFFF` pada mode terang; `#111315` dan `#1A1D20` pada mode gelap) dengan satu aksen hijau zamrud tua (`#065F46` / `#34D399`) untuk menandakan otoritas verifikasi dana amal dan keterbacaan tabel keuangan dengan rasio kontras WCAG AA di atas 7.5:1.
-* **Tipografi (R-06):** Menggunakan `system-ui` sans-serif untuk teks antarmuka demi kejelasan baca di layar *mobile* maupun OBS, dipadukan dengan `monospace` khusus pada angka nominal Rupiah (`BIGINT`), kode referensi transaksi, dan ID Sub-Account agar digit sejajar saat diaudit.
-* **Tata Letak & Komposisi (R-05):** Setiap layar disusun berdasarkan keputusan utama aktor (formulir *Split Checkout* bersanding langsung dengan rincian rumus $A_s, A_c, \text{Fee}_{plat}, \text{Fee}_{pg}$ dan *Dual Milestone Bar*).
-* **Penggunaan Kartu & Spasi (R-11, R-12, R-14):** Kartu berbingkai tegas (`1px solid`) tanpa bayangan mengambang digunakan untuk memisahkan buku besar pribadi (`STREAMER_PERSONAL`) dari buku besar yayasan (`CHARITY_ESCROW`).
-* **Animasi & Audio (R-19):** Transisi *Framer Motion* (`0.25s`) dan audio *Howler.js* hanya dijalankan pada komponen *OBS Alert Box* untuk memberi sinyal donasi baru di layar siaran sesuai antrean FIFO.
+The two campaigns should be explained as distinct ways to support others, then connected back to Bantutip as one cohesive platform.
 
----
+## Current MVP 2 deliverables
 
-## 3. Cara Menjalankan Proyek
+- Public Bantutip marketing landing page with clear BantuCharity and BantuStreamer storytelling.
+- Beginner-friendly OBS customization experience.
+- Initial widgets: Donation Alert and Stream Donation Meter / Goal.
+- Widget visibility/order, basic settings, live preview, test alert and copyable OBS Browser Source URL.
+- Transparent overlay runtime prepared for future confirmed donation events.
 
-### A. Menjalankan Backend Golang (Port 8085)
+## Critical scope boundary
+
+This repository phase is **frontend-only**. Do not initialize, scaffold, create, or implement:
+
+- Go modules or Go services.
+- Backend services, backend folders, or backend Docker images.
+- Database instances, schemas, migrations, or ORM setup.
+- Payment provider webhook receivers.
+- Docker Compose infrastructure for backend dependencies.
+
+Future integration with a Go backend is anticipated. Keep typed contracts and an adapter boundary in the frontend, but use mock implementations until a separately approved backend phase.
+
+## Quick start & development
+
 ```bash
-go test -v ./...
-go run ./cmd/api
-```
-
-### B. Menjalankan Frontend Next.js (Port 3000)
-```bash
-cd frontend
+# Install dependencies
 npm install
+
+# Run development server
 npm run dev
+
+# Run test suite
+npm run test
+
+# Run TypeScript check and lint
+npm run typecheck
+npm run lint
+
+# Build and start production server
+npm run build
+npm run start
 ```
+
+## Testing overlay in OBS Studio
+
+1. In OBS Studio, add a new **Browser** source.
+2. Set **Width: 1920** and **Height: 1080**.
+3. Choose one of the following URLs:
+   - **Live Broadcast URL**: `http://localhost:3000/overlay/demo` (Alerts appear when donations arrive).
+   - **Continuous Loop Test Mode**: `http://localhost:3000/overlay/demo?loop=1` (Plays mock alerts every 9 seconds for framing and camera alignment).
+4. **Interact in OBS**: Right click Browser Source in OBS > select **Interact** > press keyboard key **[T]** to trigger an instant test alert!
+
+## Documentation status
+
+Product requirements reflect the supplied MVP 2 brief. API transport, persistence details, public donation-page inclusion, charity eligibility/verification, and remaining copy decisions are proposed or unresolved where noted. Do not silently convert proposals into implementation decisions.
+
+## Identitas visual
+
+Aset Duo dari frame “BantuTip Official Logo — Final identity / Duo” di Bisatip.pen tersedia di `public/brand/`: Lentur untuk wordmark, Gema untuk favicon dan ruang yang sempit. Output Browser Source tetap tanpa elemen navigasi.
+
+## Sesi dan rute demo
+
+Untuk Sprint 2, jalankan `npm run dev` dan buka [Masuk sebagai Streamer](http://localhost:3000/login).
+Jika port 3000 sudah digunakan Cengkring, gunakan server yang aktif.
+Jalankan satu server dev per direktori kerja. Server dev menggunakan `.next-dev`
+dan build produksi menggunakan `.next`. Alur onboarding,
+checkout, Studio, dan penarikan dijelaskan di [Demo Sprint 2](./docs/qa/SPRINT-2-DEMO.md).
+
+Buka /login?mode=classic untuk memilih Pendukung atau Streamer di demo sebelumnya. Sesi hanya
+berlaku di tab browser. Profil dan keamanan berada di /app/profile dan
+/app/security. Studio untuk Streamer berada di /app/streamer/obs dengan alias
+/app/obs. Browser Source /overlay/demo dapat dibuka langsung tanpa sesi.
+
+Profil publik tersedia di /supporters/:username dan /streamers/:username.
+Peringkat global ada di /leaderboard. Kampanye menggunakan /charity/:slug,
+dengan #transparansi pada detail dan /checkout untuk simulasi. Checkout
+memiliki state amount, qris, pending, success, dan expired. State success
+hanya fixture simulasi. Tidak ada koneksi pembayaran atau autentikasi produksi.
+
+Jelajahi tersedia di /explore, dengan kurasi lokal dan filter type, q, dan topic.
+Checkout RakaLive menggunakan alur Sprint 2 setelah link dukungan diaktifkan.
+Gunakan /streamers/rakalive/checkout?mode=classic untuk checkout simulasi sebelumnya.
