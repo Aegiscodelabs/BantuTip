@@ -11,7 +11,7 @@ export default function ErrorBoundary({
 }) {
   React.useEffect(() => {
     // Log error locally for development diagnostics
-    console.error('[Bantutip Error Boundary]:', error);
+    console.error('[Cengkring Error Boundary]:', error);
   }, [error]);
 
   return (

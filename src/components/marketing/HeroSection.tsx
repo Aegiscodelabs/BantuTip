@@ -73,14 +73,14 @@ export function HeroSection() {
         <div className="max-w-[640px] mx-auto text-center space-y-6 pt-4 pb-6 sm:py-10 z-10 relative">
           {/* Eyebrow Pill */}
           <div className="inline-flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-subtle text-amber-950 border border-amber-border text-xs font-semibold shadow-2xs select-none">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-subtle text-foreground border border-border text-xs font-semibold shadow-2xs select-none">
               <Sparkles className="w-3.5 h-3.5 text-amber-warm flex-shrink-0" />
               <span>Satu Ekosistem Dukungan & Apresiasi</span>
             </span>
           </div>
 
           {/* Headline */}
-          <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-foreground leading-[1.14] break-words">
+          <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-foreground leading-[1.2] break-words">
             Dua cara nyata <br />
             mendukung kebaikan <br />
             <span className="text-primary font-black">dalam satu wadah.</span>
@@ -115,7 +115,7 @@ export function HeroSection() {
               className="w-full sm:w-auto"
             >
               <Link
-                href="/overlay/demo/customize"
+                href="/app/streamer/obs"
                 className="w-full sm:w-auto inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded-xl bg-white text-stone-900 border border-stone-300 font-semibold text-sm hover:bg-stone-50 hover:border-stone-400 shadow-2xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2"
               >
                 <Tv className="w-4 h-4 mr-2 text-streamer" />
@@ -142,10 +142,10 @@ export function HeroSection() {
         </div>
 
         {/* ========================================================== */}
-        {/* DESKTOP FLOATING PERIMETER CARDS (Visible on lg screens)  */}
+        {/* DESKTOP FLOATING PERIMETER CARDS (Visible on xl screens)  */}
         {/* Coordinated initial entrance + scroll wipe via Motion      */}
         {/* ========================================================== */}
-        <div className="hidden lg:block pointer-events-none">
+        <div className="hidden xl:block pointer-events-none" data-hero-floating-cards>
           {/* 1. TOP-LEFT CARD: BantuCharity Campaign Preview */}
           <motion.div
             style={

@@ -4,7 +4,14 @@
 
 @layer base {
   :root {
-    /* Base Bright Clean Canvas & Text (Section 4 Token System) */
+    --ck-ink: #302b24;
+    --ck-muted: #584f42;
+    --ck-honey: #ffd05a;
+    --ck-vanilla: #ffedbb;
+    --ck-oat: #fcf8ef;
+    --ck-hover: #ffe49a;
+    --ck-pressed: #f6bd43;
+    --ck-bronze: #764923;
     --background: #FFFFFF;          /* Pure Clean White Canvas */
     --foreground: #17211D;          /* Deep Forest Ink (WCAG AAA: 16.8:1) */
 
@@ -16,11 +23,11 @@
     --popover: #FFFFFF;
     --popover-foreground: #17211D;
 
-    /* Primary: Bantutip Cypress Teal (WCAG AAA: 7.2:1 on white) */
-    --primary: #14786C;
+    /* Cengkring */
+    --primary: var(--ck-ink);
     --primary-foreground: #FFFFFF;
-    --primary-hover: #105C54;       /* Deeper Brand Forest */
-    --primary-subtle: #EAF6F2;      /* Gentle Teal Mint Tint */
+    --primary-hover: var(--ck-bronze);
+    --primary-subtle: var(--ck-vanilla);
 
     /* Secondary: Soft Slate Green */
     --secondary: #F8FAF8;
@@ -36,23 +43,23 @@
 
     --border: #E5ECE7;             /* Hairline Border */
     --input: #D5DFD8;              /* Accessible Focus/Input Border */
-    --ring: #14786C;               /* Pine Focus Ring */
+    --ring: var(--ck-bronze);
 
     --radius: 0.75rem;             /* 12px Soft Curve */
 
-    /* BantuCharity: Warm Coral & Terracotta (WCAG AA: 4.6:1 on white) */
-    --charity: #E8755B;
+    /* Aksi sosial */
+    --charity: #803c4a;
     --charity-foreground: #FFFFFF;
-    --charity-hover: #D46248;
+    --charity-hover: #692e3a;
     --charity-subtle: #FFF1EB;     /* Coral Petal Blush */
     --charity-border: #FCD8CC;     /* Soft Terracotta Rose Border */
 
-    /* BantuStreamer: Royal Sunset Iris Violet (WCAG AA: 5.8:1 on white) */
-    --streamer: #7459D8;
+    /* Kreator */
+    --streamer: var(--ck-bronze);
     --streamer-foreground: #FFFFFF;
-    --streamer-hover: #5F44C2;     /* Deep Sunset Violet */
-    --streamer-subtle: #F2EEFF;    /* Warm Lavender Cream */
-    --streamer-border: #DCD4F8;    /* Soft Iris Border */
+    --streamer-hover: var(--ck-ink);
+    --streamer-subtle: var(--ck-vanilla);
+    --streamer-border: #eadfce;
 
     /* Shared Amber Accents */
     --amber-warm: #D97706;         /* Golden Honey */

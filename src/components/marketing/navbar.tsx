@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import { BrandHomeLink } from '@/components/ui/BrandHomeLink';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils/cn';
@@ -16,7 +17,7 @@ const NAV_LINKS: readonly NavLinkItem[] = [
   { href: '/', label: 'Beranda' },
   { href: '/charity', label: 'BantuCharity' },
   { href: '/streamer', label: 'BantuStreamer' },
-  { href: '/overlay/demo/customize', label: 'Studio OBS' },
+  { href: '/app/streamer/obs', label: 'Studio OBS' },
 ];
 
 export function Navbar() {
@@ -47,16 +48,7 @@ export function Navbar() {
     <header className="sticky top-0 z-50 w-full pt-2.5 sm:pt-3.5 px-3 sm:px-6 pointer-events-none transition-all">
       <div className="max-w-5xl mx-auto rounded-full bg-white/85 backdrop-blur-xl border border-stone-200/90 shadow-[0_4px_24px_rgba(23,33,29,0.06)] px-3.5 sm:px-5 h-14 flex items-center justify-between pointer-events-auto">
         {/* Brand Anchor */}
-        <Link
-          href="/"
-          className="flex items-center gap-2 font-bold text-lg text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-full group select-none pl-1"
-          aria-label="Bantutip Beranda"
-        >
-          <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary text-primary-foreground font-extrabold text-sm shadow-xs group-hover:bg-primary-hover transition-colors">
-            B
-          </span>
-          <span className="tracking-tight text-foreground font-bold text-base">Bantutip</span>
-        </Link>
+        <BrandHomeLink className="shrink-0 rounded-full pl-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&>img]:w-[clamp(112px,35vw,156px)]" />
 
         {/* Desktop Navigation with Sliding Indicator Pill */}
         <nav
@@ -90,12 +82,12 @@ export function Navbar() {
         </nav>
 
         {/* Desktop Action Button */}
-        <div className="hidden md:flex items-center gap-2">
+        <div className="flex items-center gap-2 ml-auto md:ml-0">
           <Link
-            href="/overlay/demo/customize"
+            href="/login"
             className="inline-flex items-center justify-center min-h-[38px] px-4 py-2 rounded-full bg-primary text-primary-foreground font-semibold text-xs hover:bg-primary-hover active:bg-primary-hover shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
-            Coba Studio OBS
+            Masuk
           </Link>
         </div>
 
@@ -164,7 +156,7 @@ export function Navbar() {
 
               <div className="pt-2 border-t border-stone-100">
                 <Link
-                  href="/overlay/demo/customize"
+                  href="/app/streamer/obs"
                   className="w-full inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary-hover transition-colors shadow-xs"
                 >
                   Coba Studio OBS

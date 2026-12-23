@@ -60,7 +60,7 @@ export function CtaBanner() {
             transition={motionTransition}
           >
             <Link
-              href="/overlay/demo/customize"
+              href="/app/streamer/obs"
               className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded-xl bg-white text-stone-900 font-bold text-sm sm:text-base hover:bg-stone-100 shadow-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2"
             >
               <Tv className="w-4 h-4 mr-2 text-streamer" />

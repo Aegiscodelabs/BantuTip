@@ -1,0 +1,28 @@
+/* Keep both pages opaque as a pair, including the vanilla workspace backdrop. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-route-fade]::view-transition-group(root) {
+    animation-duration: 300ms;
+    animation-timing-function: cubic-bezier(0.33, 0, 0.2, 1);
+  }
+  html[data-route-fade]::view-transition-old(root),
+  html[data-route-fade]::view-transition-new(root) {
+    animation-duration: 300ms;
+    animation-timing-function: cubic-bezier(0.33, 0, 0.2, 1);
+  }
+  html[data-navigated]
+    :is(
+      .s2-workspace-main > .s2-stack,
+      .s2-public-main,
+      .s2-auth-content,
+      .s2-tiles dd,
+      .ck-summary h2,
+      .s2-total,
+      .s2-media-item,
+      .clay header,
+      .clay .ck-hero > div:first-child > :is(small, h1, p, .ck-actions),
+      .clay .ck-hero > :is(.ck-game, .ck-hero-photo),
+      .clay .ck-hero > .ck-art > *
+    ) {
+    animation: none !important;
+  }
+}

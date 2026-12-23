@@ -22,7 +22,13 @@ function getAudioContext(): AudioContext | null {
 /**
  * Play a pleasant, melodic 3-tone notification chime (F5 -> A5 -> C6).
  */
-export function playAlertChime(): void {
+export function playAlertChime(volume=100): void {
+  if (typeof Audio === 'undefined') return;
+  const audio = new Audio('/ck/cengkring.wav');
+  audio.volume=Math.min(1,Math.max(0,volume/100)); if(audio.volume)audio.play().catch(() => synthFallback(audio.volume));
+}
+
+function synthFallback(volume:number) {
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
@@ -38,7 +44,7 @@ export function playAlertChime(): void {
       osc.frequency.setValueAtTime(freq, now + index * 0.09);
 
       gain.gain.setValueAtTime(0.001, now + index * 0.09);
-      gain.gain.exponentialRampToValueAtTime(0.2, now + index * 0.09 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.2*volume, now + index * 0.09 + 0.03);
       gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.09 + 0.35);
 
       osc.connect(gain);

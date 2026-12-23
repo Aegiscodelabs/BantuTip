@@ -18,7 +18,7 @@ export function CampaignQrisWidget({ config, className = '' }: CampaignQrisWidge
     targetAmount,
     currentAmount,
     beneficiary,
-    primaryColor = '#E8755B',
+    primaryColor = '#914452',
     scanInstruction = 'Pindai untuk informasi program sosial kemanusiaan',
   } = config;
 
@@ -29,13 +29,13 @@ export function CampaignQrisWidget({ config, className = '' }: CampaignQrisWidge
       className={`rounded-2xl p-4 sm:p-5 bg-white border border-[#FCD8CC] shadow-xl text-stone-900 select-none max-w-sm w-full space-y-3.5 ${className}`}
       style={{ borderLeftColor: primaryColor, borderLeftWidth: '5px' }}
     >
-      {/* 1. Header: BantuCharity Badge & Demo Disclaimer */}
+      {/* 1. Header: Cengkring Badge & Demo Disclaimer */}
       <div className="flex items-center justify-between gap-2 border-b border-stone-100 pb-2.5">
         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FFF1EB] text-charity border border-[#FCD8CC]">
           <Heart className="w-3 h-3 fill-charity text-charity flex-shrink-0" />
-          <span>BantuCharity</span>
+          <span>Cengkring</span>
         </span>
-        <span className="text-[10px] font-mono text-stone-500 font-semibold bg-stone-100 px-2 py-0.5 rounded">
+        <span className="text-[10px] font-mono text-stone-600 font-semibold bg-stone-100 px-2 py-0.5 rounded">
           {category}
         </span>
       </div>
@@ -45,7 +45,7 @@ export function CampaignQrisWidget({ config, className = '' }: CampaignQrisWidge
         <h4 className="text-sm font-bold text-stone-900 leading-snug line-clamp-2">
           {campaignTitle}
         </h4>
-        <p className="text-[11px] text-stone-500 flex items-center gap-1">
+        <p className="text-[11px] text-stone-600 flex items-center gap-1">
           <ShieldCheck className="w-3 h-3 text-primary flex-shrink-0" />
           <span className="truncate">Sasaran: {beneficiary}</span>
         </p>
@@ -117,7 +117,7 @@ export function CampaignQrisWidget({ config, className = '' }: CampaignQrisWidge
             transition={{ type: 'spring', damping: 25, stiffness: 120 }}
           />
         </div>
-        <div className="flex justify-between text-[10px] text-stone-500 font-mono">
+        <div className="flex justify-between text-[10px] text-stone-600 font-mono">
           <span>Target Sasaran</span>
           <span>{formatCurrencyIDR(targetAmount)}</span>
         </div>

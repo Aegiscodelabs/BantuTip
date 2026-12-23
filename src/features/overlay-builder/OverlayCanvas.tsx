@@ -1,5 +1,7 @@
 'use client';
 
+import { DemoAlertCard, previewDonation } from './DemoAlertCard';
+
 import * as React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { OverlayConfig, DonationEvent } from '@/lib/integrations/contracts';
@@ -23,6 +25,7 @@ interface OverlayCanvasProps {
   selectedWidgetId: string | null;
   onSelectWidget: (widgetId: string) => void;
   backgroundMode: 'checkerboard' | 'gameplay' | 'creative';
+  embedded?: boolean;
   widgetPositions: Record<string, { x: number; y: number }>;
   onUpdatePosition: (widgetId: string, pos: { x: number; y: number }) => void;
   showSafeAreas?: boolean;
@@ -36,6 +39,7 @@ export function OverlayCanvas({
   selectedWidgetId,
   onSelectWidget,
   backgroundMode,
+  embedded = false,
   widgetPositions,
   onUpdatePosition,
   showSafeAreas = false,
@@ -164,7 +168,7 @@ export function OverlayCanvas({
         style={{
           background:
             backgroundMode === 'checkerboard'
-              ? 'repeating-conic-gradient(#24201e 0% 25%, #141211 0% 50%) 50% / 28px 28px'
+              ? embedded ? '#171827' : 'repeating-conic-gradient(#24201e 0% 25%, #141211 0% 50%) 50% / 28px 28px'
               : backgroundMode === 'gameplay'
               ? 'linear-gradient(135deg, #0d0c0c 0%, #1c1524 50%, #0c1214 100%)'
               : 'linear-gradient(135deg, #1c1817 0%, #29221e 50%, #131615 100%)',
@@ -178,8 +182,8 @@ export function OverlayCanvas({
         {/* Background Gameplay Mockup Overlay */}
         {backgroundMode === 'gameplay' && (
           <div className="absolute inset-0 pointer-events-none opacity-40 flex flex-col justify-between p-6 z-0">
-            <div className="flex justify-between items-center text-[11px] font-mono text-teal-300">
-              <span className="flex items-center gap-1.5 bg-black/60 px-2 py-1 rounded border border-teal-500/30">
+            <div className="flex justify-between items-center text-[11px] font-mono text-amber-300">
+              <span className="flex items-center gap-1.5 bg-black/60 px-2 py-1 rounded border border-amber-500/30">
                 <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" /> LIVE STREAM • 1080p60
               </span>
               <span className="bg-black/60 px-2 py-1 rounded border border-white/10 text-stone-300">
@@ -189,7 +193,7 @@ export function OverlayCanvas({
 
             <div className="max-w-[200px] space-y-1.5 text-[10px] font-mono text-stone-300 bg-black/60 p-2.5 rounded-lg border border-white/10 backdrop-blur-xs">
               <p><span className="text-rose-400 font-bold">@streamerfan:</span> GG gameplay-nya!</p>
-              <p><span className="text-teal-300 font-bold">@aliff_99:</span> Semangat live streaming-nya!</p>
+              <p><span className="text-amber-300 font-bold">@aliff_99:</span> Semangat live streaming-nya!</p>
               <p><span className="text-amber-400 font-bold">@bantu_user:</span> Semoga target tercapai!</p>
             </div>
           </div>
@@ -204,7 +208,7 @@ export function OverlayCanvas({
         )}
 
         {/* Resolution Badge */}
-        <div className="absolute top-3 right-3 pointer-events-none z-30 text-xs font-mono px-2.5 py-1 rounded bg-black/75 text-stone-300 border border-white/10">
+        <div className={embedded ? "hidden" : "absolute top-3 right-3 pointer-events-none z-30 text-xs font-mono px-2.5 py-1 rounded bg-black/75 text-stone-300 border border-white/10"}>
           1920 × 1080 (Skala {(canvasScale * 100).toFixed(0)}%)
         </div>
 
@@ -226,10 +230,10 @@ export function OverlayCanvas({
             <div className="absolute inset-0 pointer-events-none z-10">
               {/* Action Safe (90%) */}
               <div
-                className="absolute border border-dashed border-teal-500/40 rounded-lg pointer-events-none"
+                className="absolute border border-dashed border-amber-500/40 rounded-lg pointer-events-none"
                 style={{ top: '5%', left: '5%', width: '90%', height: '90%' }}
               >
-                <span className="absolute top-2 left-2 text-[10px] font-mono text-teal-400/70 bg-black/50 px-1.5 py-0.5 rounded">
+                <span className="absolute top-2 left-2 text-[10px] font-mono text-amber-300/70 bg-black/50 px-1.5 py-0.5 rounded">
                   Action Safe (90%)
                 </span>
               </div>
@@ -287,7 +291,7 @@ export function OverlayCanvas({
                   >
                     {/* Floating Info Pill on Hover / Selection */}
                     <div className="absolute -top-10 left-0 right-0 flex items-center justify-between text-xs font-mono text-stone-200 bg-stone-900/95 px-3 py-1 rounded-t-xl border border-b-0 border-stone-700 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-md">
-                      <span className="flex items-center gap-1.5 font-bold text-teal-400">
+                      <span className="flex items-center gap-1.5 font-bold text-amber-300">
                         <Move className="w-3.5 h-3.5" /> Geser Posisi
                       </span>
                       <span>
@@ -361,7 +365,7 @@ export function OverlayCanvas({
                           {/* Donor Message */}
                           {currentAlert.message && (
                             <div className="text-xs italic text-stone-700 bg-stone-100/90 rounded-xl p-3 border border-stone-200/80 flex items-start justify-center gap-1.5">
-                              <MessageSquare className="w-3.5 h-3.5 text-stone-500 flex-shrink-0 mt-0.5" />
+                              <MessageSquare className="w-3.5 h-3.5 text-stone-600 flex-shrink-0 mt-0.5" />
                               <span className="break-words line-clamp-3">
                                 &ldquo;{sanitizeDonorText(currentAlert.message)}&rdquo;
                               </span>
@@ -382,6 +386,8 @@ export function OverlayCanvas({
                             />
                           </div>
                         </motion.div>
+                      ) : embedded ? (
+                        <DemoAlertCard {...previewDonation} />
                       ) : (
                         <motion.div
                           key="standby-alert-blueprint"
@@ -389,11 +395,11 @@ export function OverlayCanvas({
                           animate={{ opacity: 1, scale: 1 }}
                           exit={{ opacity: 0, scale: 0.96 }}
                           transition={{ duration: 0.2 }}
-                          className="w-[440px] p-6 text-center space-y-3 bg-white rounded-2xl border-2 border-dashed border-teal-500/50 shadow-xl transition-all"
+                          className="w-[440px] p-6 text-center space-y-3 bg-white rounded-2xl border-2 border-dashed border-amber-500/50 shadow-xl transition-all"
                         >
                           <div className="flex items-center justify-center gap-2">
                             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 border border-stone-200">
-                              <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
+                              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
                               <span>Standby: Siap Menerima Donasi</span>
                             </span>
                           </div>
@@ -408,7 +414,7 @@ export function OverlayCanvas({
                           </div>
 
                           <div className="text-[11px] text-stone-600 bg-stone-50 rounded-xl p-2.5 border border-dashed border-stone-200 flex items-center justify-center gap-2">
-                            <Sparkles className="w-3.5 h-3.5 text-teal-600 flex-shrink-0" />
+                            <Sparkles className="w-3.5 h-3.5 text-amber-800 flex-shrink-0" />
                             <span>
                               Klik tombol <strong className="text-stone-800">&ldquo;Uji Alert&rdquo;</strong> di atas untuk memicu simulasi antrean
                             </span>
@@ -464,7 +470,7 @@ export function OverlayCanvas({
                   >
                     {/* Floating Info Pill on Hover / Selection */}
                     <div className="absolute -top-10 left-0 right-0 flex items-center justify-between text-xs font-mono text-stone-200 bg-stone-900/95 px-3 py-1 rounded-t-xl border border-b-0 border-stone-700 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-md">
-                      <span className="flex items-center gap-1.5 font-bold text-indigo-400">
+                      <span className="flex items-center gap-1.5 font-bold text-amber-400">
                         <Move className="w-3.5 h-3.5" /> Geser Posisi
                       </span>
                       <span>
@@ -488,7 +494,7 @@ export function OverlayCanvas({
             </div>
           )}
 
-          {/* 3. CAMPAIGN QRIS CARD WIDGET (BantuCharity) */}
+          {/* 3. CAMPAIGN QRIS CARD WIDGET (Cengkring) */}
           {qrisWidget && qrisWidget.type === 'CAMPAIGN_QRIS' && (
             <div
               style={getAnchorStyle(qrisPosDef)}
@@ -554,12 +560,12 @@ export function OverlayCanvas({
       </div>
 
       {/* Direct Instruction Hint */}
-      <div className="flex items-center justify-between text-xs text-stone-500 px-1 pt-1">
+      <div className="flex items-center justify-between text-xs text-stone-600 px-1 pt-1">
         <span className="flex items-center gap-1.5 font-medium">
           <Move className="w-3.5 h-3.5 text-stone-600" />
           <span>Tarik langsung widget di atas untuk menyesuaikan penempatan 1:1 di kanvas OBS.</span>
         </span>
-        <span className="font-mono text-stone-400">Rasio 16:9 • Resolusi 1920×1080</span>
+        <span className="font-mono text-stone-600">Rasio 16:9 • Resolusi 1920×1080</span>
       </div>
     </div>
   );

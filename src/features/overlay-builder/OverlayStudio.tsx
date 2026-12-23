@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import { BrandHomeLink } from '@/components/ui/BrandHomeLink';
 import {
   OverlayConfig,
   OverlayWidgetConfig,
@@ -44,9 +45,10 @@ import {
 
 interface OverlayStudioProps {
   streamerSlug: string;
+  embedded?: boolean;
 }
 
-export function OverlayStudio({ streamerSlug }: OverlayStudioProps) {
+export function OverlayStudio({ streamerSlug, embedded = false }: OverlayStudioProps) {
   const [config, setConfig] = React.useState<OverlayConfig | null>(null);
   const [isCopied, setIsCopied] = React.useState(false);
   const [loopCopied, setLoopCopied] = React.useState(false);
@@ -391,7 +393,7 @@ export function OverlayStudio({ streamerSlug }: OverlayStudioProps) {
           label: 'Target Streamer: Upgrade Mikrofon',
           targetAmount: 5000000,
           currentAmount: 2350000,
-          primaryColor: '#7459D8',
+          primaryColor: '#89501B',
           position: 'BOTTOM_RIGHT',
           size: 'MEDIUM',
           scale: 1,
@@ -417,7 +419,7 @@ export function OverlayStudio({ streamerSlug }: OverlayStudioProps) {
           currentAmount: 14250000,
           beneficiary: '120 Siswa Pesisir Kepulauan',
           position: 'BOTTOM_LEFT',
-          primaryColor: '#E8755B',
+          primaryColor: '#914452',
           size: 'MEDIUM',
           scale: 1,
           offsetX: 0,
@@ -508,18 +510,28 @@ export function OverlayStudio({ streamerSlug }: OverlayStudioProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-stone-900 flex flex-col selection:bg-primary-subtle selection:text-primary">
-      {/* 1. TOP TOOLBAR (56-64px) - Clean warm white chrome */}
+    <div className={embedded ? "demo-studio demo-stack" : "min-h-screen bg-[#FAF8F5] text-stone-900 flex flex-col selection:bg-primary-subtle selection:text-primary"}>
+      {embedded && <div className="demo-stack demo-studio-heading">
+        <h1>Studio OBS</h1>
+        <p>Atur widget lokal. Pratinjau dan output memakai fixture demo yang sama.</p>
+        <div className="demo-card demo-stack">
+          <strong>Browser source: /overlay/demo</strong>
+          <div className="demo-studio-actions">
+            <Link className="demo-btn" href={liveOverlayFullUrl}>Lihat Output</Link>
+            <button type="button" className="demo-btn demo-btn-outline" onClick={handleCopyUrl}>{isCopied ? 'Tersalin' : 'Salin URL Browser Source'}</button>
+            <button type="button" className="demo-btn demo-btn-outline" onClick={() => handleTriggerTestAlert()}>Uji Alert</button>
+          </div>
+          <span role="status">{currentAlert ? 'Alert simulasi sedang tayang' : ''}</span>
+        </div>
+      </div>}
+      {!embedded && <>{/* 1. TOP TOOLBAR (56-64px) - Clean warm white chrome */}
       <header className="sticky top-0 z-40 bg-white/95 border-b border-stone-200/90 backdrop-blur-md px-3 sm:px-6 py-2.5 shadow-2xs">
         <div className="max-w-[1800px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3">
           {/* Brand & Streamer Badge */}
           <div className="flex items-center justify-between sm:justify-start gap-2.5 sm:gap-3">
-            <Link
-              href="/"
-              className="text-xs font-bold text-stone-600 hover:text-primary transition-colors flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg px-2 py-1 min-h-[38px]"
-            >
-              <span>← Beranda Bantutip</span>
-            </Link>
+            <BrandHomeLink compact className="shrink-0 gap-1.5 rounded-lg px-2 text-xs font-bold text-stone-600 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&>img]:w-6">
+              Beranda
+            </BrandHomeLink>
             <span className="text-stone-300 hidden sm:inline">|</span>
             <div className="flex items-center gap-2">
               <Tv className="w-4 h-4 text-primary" />
@@ -546,13 +558,13 @@ export function OverlayStudio({ streamerSlug }: OverlayStudioProps) {
               aria-label={soundEnabled ? 'Matikan suara lonceng' : 'Nyalakan suara lonceng'}
               className="p-2 rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-700 transition-colors min-h-[40px] min-w-[40px] inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
             >
-              {soundEnabled ? <Volume2 className="w-4 h-4 text-primary" /> : <VolumeX className="w-4 h-4 text-stone-400" />}
+              {soundEnabled ? <Volume2 className="w-4 h-4 text-primary" /> : <VolumeX className="w-4 h-4 text-stone-600" />}
             </button>
 
             {/* URL Box & Copy Button */}
             <div className="flex items-center gap-1.5 bg-stone-100/90 border border-stone-200/90 rounded-xl px-2.5 py-1 text-xs text-stone-800 max-w-full sm:max-w-sm flex-1 sm:flex-initial">
-              <span className="text-[10px] uppercase font-bold text-stone-500 hidden sm:inline">URL OBS:</span>
-              <span className="truncate max-w-[120px] sm:max-w-[170px] font-mono text-[11px] text-teal-800 select-all">
+              <span className="text-[10px] uppercase font-bold text-stone-600 hidden sm:inline">URL OBS:</span>
+              <span className="truncate max-w-[120px] sm:max-w-[170px] font-mono text-[11px] text-amber-900 select-all">
                 {browserSourceUrl}
               </span>
               <button
@@ -583,7 +595,7 @@ export function OverlayStudio({ streamerSlug }: OverlayStudioProps) {
               type="button"
               onClick={() => setIsObsModalOpen(true)}
               title="Buka panduan koneksi dan pengujian langsung di OBS Studio"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-teal-200 bg-teal-50/70 hover:bg-teal-100/80 text-teal-900 text-xs font-bold transition-colors min-h-[40px] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100/80 text-amber-900 text-xs font-bold transition-colors min-h-[40px] cursor-pointer"
             >
               <Tv className="w-3.5 h-3.5 text-primary" />
               <span className="hidden sm:inline">Uji di OBS</span>
@@ -663,12 +675,13 @@ export function OverlayStudio({ streamerSlug }: OverlayStudioProps) {
         </button>
       </div>
 
+      </>}
       {/* 2. THREE-PANE MAIN WORKSPACE CONTAINER (DESKTOP) */}
-      <main className="flex-1 max-w-[1800px] w-full mx-auto p-3 sm:p-5">
-        <div className="flex flex-col lg:flex-row gap-4 lg:gap-5 items-start">
+      <div className={embedded ? "demo-studio-body" : "flex-1 max-w-[1800px] w-full mx-auto p-3 sm:p-5"}>
+        <div className={embedded ? "demo-studio-grid" : "flex flex-col lg:flex-row gap-4 lg:gap-5 items-start"}>
           {/* PANE 1: LEFT OBJECT/LAYER AREA (Fixed width: 280-300px) */}
           <div
-            className={`w-full lg:w-[280px] xl:w-[300px] flex-shrink-0 space-y-4 ${
+            className={embedded ? "demo-studio-library" : `w-full lg:w-[280px] xl:w-[300px] flex-shrink-0 space-y-4 ${
               canvasExpanded ? 'hidden' : mobileTab === 'layers' ? 'block' : 'hidden lg:block'
             }`}
           >
@@ -689,15 +702,15 @@ export function OverlayStudio({ streamerSlug }: OverlayStudioProps) {
 
           {/* PANE 2: CENTER STAGE / 16:9 PREVIEW CANVAS (DOMINANT FLEX-1 WORKSPACE) */}
           <div
-            className={`flex-1 min-w-0 space-y-3 w-full ${
+            className={embedded ? "demo-studio-stage" : `flex-1 min-w-0 space-y-3 w-full ${
               mobileTab === 'canvas' ? 'block' : 'hidden lg:block'
             }`}
           >
             <div className="bg-white border border-stone-200/90 rounded-2xl p-3.5 sm:p-5 shadow-xs space-y-3">
               {/* Stage Toolbar */}
-              <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-stone-100 text-xs">
+              <div className={embedded ? "demo-studio-advanced flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-stone-100 text-xs" : "flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-stone-100 text-xs"}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-bold text-stone-500 text-[11px] uppercase mr-1">Latar Pratinjau:</span>
+                  <span className="font-bold text-stone-600 text-[11px] uppercase mr-1">Latar Pratinjau:</span>
                   <div className="flex bg-stone-100 p-0.5 rounded-xl border border-stone-200">
                     <button
                       type="button"
@@ -741,11 +754,11 @@ export function OverlayStudio({ streamerSlug }: OverlayStudioProps) {
                     title={showSafeAreas ? 'Sembunyikan garis bantu batas aman siaran' : 'Tampilkan garis bantu batas aman siaran (Action & Title Safe)'}
                     className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-colors flex items-center gap-1.5 cursor-pointer ${
                       showSafeAreas
-                        ? 'bg-teal-50 border-teal-300 text-teal-800'
+                        ? 'bg-amber-50 border-amber-300 text-amber-900'
                         : 'bg-stone-50 border-stone-200 text-stone-600 hover:text-stone-900'
                     }`}
                   >
-                    <Shield className="w-3.5 h-3.5 text-teal-600" />
+                    <Shield className="w-3.5 h-3.5 text-amber-800" />
                     <span>Garis Aman</span>
                   </button>
                 </div>
@@ -771,6 +784,7 @@ export function OverlayStudio({ streamerSlug }: OverlayStudioProps) {
                 </div>
               </div>
 
+              {embedded && <p className="demo-studio-scale">1920 × 1080 · pratinjau skala</p>}
               {/* Dominant 16:9 Canvas */}
               <OverlayCanvas
                 config={config}
@@ -780,6 +794,7 @@ export function OverlayStudio({ streamerSlug }: OverlayStudioProps) {
                 selectedWidgetId={selectedWidgetId}
                 onSelectWidget={setSelectedWidgetId}
                 backgroundMode={backgroundMode}
+                embedded={embedded}
                 widgetPositions={widgetPositions}
                 onUpdatePosition={handleUpdatePosition}
                 showSafeAreas={showSafeAreas}
@@ -789,7 +804,7 @@ export function OverlayStudio({ streamerSlug }: OverlayStudioProps) {
 
           {/* PANE 3: RIGHT CONTEXTUAL INSPECTOR (Fixed width: 340-360px) */}
           <div
-            className={`w-full lg:w-[340px] xl:w-[360px] flex-shrink-0 space-y-4 ${
+            className={embedded ? "demo-studio-inspector" : `w-full lg:w-[340px] xl:w-[360px] flex-shrink-0 space-y-4 ${
               canvasExpanded ? 'hidden' : mobileTab === 'inspector' ? 'block' : 'hidden lg:block'
             }`}
           >
@@ -812,7 +827,7 @@ export function OverlayStudio({ streamerSlug }: OverlayStudioProps) {
             />
           </div>
         </div>
-      </main>
+      </div>
 
       {/* OBS BROWSER SOURCE & TESTING MODAL */}
       {isObsModalOpen && (
@@ -829,14 +844,14 @@ export function OverlayStudio({ streamerSlug }: OverlayStudioProps) {
           >
             <div className="flex items-center justify-between pb-3 border-b border-stone-100">
               <div className="flex items-center gap-2.5">
-                <span className="p-2 rounded-xl bg-teal-50 text-primary border border-teal-200">
+                <span className="p-2 rounded-xl bg-amber-50 text-primary border border-amber-200">
                   <Tv className="w-5 h-5" />
                 </span>
                 <div>
                   <h3 id="obs-modal-title" className="text-base font-extrabold text-stone-900">
                     Panduan & Pengujian di OBS Studio
                   </h3>
-                  <p className="text-xs text-stone-500">
+                  <p className="text-xs text-stone-600">
                     Koneksi 1:1 Browser Source 1920x1080 transparan
                   </p>
                 </div>
@@ -844,7 +859,7 @@ export function OverlayStudio({ streamerSlug }: OverlayStudioProps) {
               <button
                 type="button"
                 onClick={() => setIsObsModalOpen(false)}
-                className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-stone-600 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -871,7 +886,7 @@ export function OverlayStudio({ streamerSlug }: OverlayStudioProps) {
                 <p className="text-[11px] text-stone-600">
                   Gunakan URL ini untuk siaran langsung. Alert hanya muncul ketika ada donasi masuk dari penonton.
                 </p>
-                <div className="bg-stone-900 text-teal-400 font-mono text-[11px] px-3 py-1.5 rounded-lg truncate select-all">
+                <div className="bg-stone-900 text-amber-300 font-mono text-[11px] px-3 py-1.5 rounded-lg truncate select-all">
                   {liveOverlayFullUrl}
                 </div>
               </div>
@@ -902,7 +917,7 @@ export function OverlayStudio({ streamerSlug }: OverlayStudioProps) {
             </div>
 
             {/* Quick OBS Testing Tips */}
-            <div className="p-3.5 rounded-xl border border-teal-100 bg-teal-50/50 space-y-2 text-xs text-teal-950">
+            <div className="p-3.5 rounded-xl border border-amber-100 bg-amber-50/50 space-y-2 text-xs text-amber-950">
               <span className="font-extrabold flex items-center gap-1.5 text-primary">
                 <Info className="w-4 h-4" />
                 Cara Memastikan Alert Muncul di OBS:

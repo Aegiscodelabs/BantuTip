@@ -2,8 +2,8 @@ import { Metadata } from 'next';
 import { OverlayStudio } from '@/features/overlay-builder/OverlayStudio';
 
 export const metadata: Metadata = {
-  title: 'Pratinjau & Pengujian Overlay - Bantutip',
-  description: 'Halaman pengujian internal untuk widget overlay OBS Bantutip.',
+  title: 'Pratinjau & Pengujian Overlay - Cengkring',
+  description: 'Halaman pengujian internal untuk widget overlay OBS Cengkring.',
 };
 
 export default function OverlayPreviewPage() {

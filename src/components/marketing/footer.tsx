@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BrandHomeLink } from '@/components/ui/BrandHomeLink';
 
 export function Footer() {
   return (
@@ -6,12 +7,7 @@ export function Footer() {
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
         {/* Brand Narrative & Mission */}
         <div className="space-y-3.5 max-w-md">
-          <div className="flex items-center gap-2.5 font-bold text-xl text-stone-900 select-none">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-primary text-primary-foreground font-extrabold text-sm shadow-2xs">
-              B
-            </span>
-            <span className="tracking-tight text-foreground font-extrabold">Bantutip</span>
-          </div>
+          <BrandHomeLink className="-ml-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&>img]:w-40" />
           <p className="text-sm text-stone-600 leading-relaxed max-w-sm">
             Menghubungkan dukungan sosial melalui BantuCharity dan apresiasi kreator melalui BantuStreamer dalam satu ekosistem yang ramah, hangat, dan transparan.
           </p>
@@ -49,7 +45,7 @@ export function Footer() {
             <ul className="space-y-2 text-stone-600">
               <li>
                 <Link
-                  href="/overlay/demo/customize"
+                  href="/app/streamer/obs"
                   className="hover:text-primary transition-colors min-h-[32px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
                 >
                   Studio Kustomisasi OBS
@@ -70,7 +66,7 @@ export function Footer() {
 
       {/* Sub-footer Disclaimer & Legal */}
       <div className="max-w-6xl mx-auto mt-10 pt-6 border-t border-stone-300/60 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-stone-500">
-        <p>© 2026 Bantutip. Seluruh hak cipta dilindungi.</p>
+        <p>© 2026 BantuTip. Seluruh hak cipta dilindungi.</p>
         <p className="text-stone-500">
           Pengujian notifikasi berjalan lokal tanpa transaksi finansial nyata.
         </p>

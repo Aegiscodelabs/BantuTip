@@ -75,4 +75,29 @@ npm run start
 
 ## Documentation status
 
-Product requirements reflect the supplied MVP 2 brief. API transport, persistence details, public donation-page inclusion, charity eligibility/verification, and final branding/copy remain proposed or unresolved where noted. Do not silently convert proposals into implementation decisions.
+Product requirements reflect the supplied MVP 2 brief. API transport, persistence details, public donation-page inclusion, charity eligibility/verification, and remaining copy decisions are proposed or unresolved where noted. Do not silently convert proposals into implementation decisions.
+
+## Identitas visual
+
+Aset Duo dari frame “BantuTip Official Logo — Final identity / Duo” di Bisatip.pen tersedia di `public/brand/`: Lentur untuk wordmark, Gema untuk favicon dan ruang yang sempit. Output Browser Source tetap tanpa elemen navigasi.
+
+## Sesi dan rute demo
+
+Untuk Sprint 2, jalankan `node node_modules/next/dist/bin/next dev -p 3023`
+dan buka [Masuk sebagai Streamer](http://localhost:3023/login). Alur onboarding,
+checkout, Studio, dan penarikan dijelaskan di [Demo Sprint 2](./docs/qa/SPRINT-2-DEMO.md).
+
+Buka /login?mode=classic untuk memilih Pendukung atau Streamer di demo sebelumnya. Sesi hanya
+berlaku di tab browser. Profil dan keamanan berada di /app/profile dan
+/app/security. Studio untuk Streamer berada di /app/streamer/obs dengan alias
+/app/obs. Browser Source /overlay/demo dapat dibuka langsung tanpa sesi.
+
+Profil publik tersedia di /supporters/:username dan /streamers/:username.
+Peringkat global ada di /leaderboard. Kampanye menggunakan /charity/:slug,
+dengan #transparansi pada detail dan /checkout untuk simulasi. Checkout
+memiliki state amount, qris, pending, success, dan expired. State success
+hanya fixture simulasi. Tidak ada koneksi pembayaran atau autentikasi produksi.
+
+Jelajahi tersedia di /explore, dengan kurasi lokal dan filter type, q, dan topic.
+Checkout RakaLive menggunakan alur Sprint 2 setelah link dukungan diaktifkan.
+Gunakan /streamers/rakalive/checkout?mode=classic untuk checkout simulasi sebelumnya.

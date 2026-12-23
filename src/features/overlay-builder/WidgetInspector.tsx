@@ -68,7 +68,7 @@ function ScreenAnchorSelector({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between text-xs">
-        <label className="font-bold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
+        <label className="font-bold uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
           <LayoutGrid className="w-3.5 h-3.5 text-primary" />
           <span>Titik Penempatan di Layar</span>
         </label>
@@ -93,7 +93,7 @@ function ScreenAnchorSelector({
                 className={`rounded flex items-center justify-center font-bold text-xs transition-all cursor-pointer ${
                   isSelected
                     ? 'ring-2 ring-white shadow-md text-white scale-105'
-                    : 'bg-stone-800 text-stone-400 hover:bg-stone-700 hover:text-white'
+                    : 'bg-stone-800 text-stone-600 hover:bg-stone-700 hover:text-white'
                 }`}
                 style={isSelected ? { backgroundColor: accentColor } : undefined}
               >
@@ -103,7 +103,7 @@ function ScreenAnchorSelector({
           })}
         </div>
 
-        <p className="text-[10px] text-stone-500 text-center leading-normal">
+        <p className="text-[10px] text-stone-600 text-center leading-normal">
           Pilih salah satu dari 9 titik jangkar layar, lalu sesuaikan posisi bebas dengan menarik widget di kanvas.
         </p>
       </div>
@@ -184,6 +184,7 @@ function WidgetScaleControl({
         </button>
         <input
           type="range"
+          aria-label="Skala widget"
           min={0.7}
           max={1.5}
           step={0.05}
@@ -208,7 +209,7 @@ function WidgetScaleControl({
         </button>
       </div>
 
-      <p className="text-[10px] text-stone-500 leading-normal text-center">
+      <p className="text-[10px] text-stone-600 leading-normal text-center">
         Skala ini diterapkan 1:1 langsung ke tampilan OBS Studio tanpa mengubah tata letak kanvas.
       </p>
     </div>
@@ -245,9 +246,9 @@ export function WidgetInspector({
   if (!selectedWidget) {
     return (
       <div className="bg-white border border-stone-200/90 rounded-2xl p-6 text-center space-y-3 shadow-xs">
-        <Sliders className="w-8 h-8 text-stone-400 mx-auto" />
+        <Sliders className="w-8 h-8 text-stone-600 mx-auto" />
         <h3 className="text-sm font-bold text-stone-900">Pilih Objek untuk Mengatur</h3>
-        <p className="text-xs text-stone-500 max-w-xs mx-auto leading-relaxed">
+        <p className="text-xs text-stone-600 max-w-xs mx-auto leading-relaxed">
           Klik widget di kanvas pratinjau atau pilih objek pada tab daftar lapisan untuk menyesuaikan tema visual, penempatan layar, dan simulasi notifikasi.
         </p>
       </div>
@@ -264,12 +265,12 @@ export function WidgetInspector({
         {/* Header & Quick Active Toggle */}
         <div className="flex items-center justify-between pb-3 border-b border-stone-100">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center">
-              <Sparkles className="w-3.5 h-3.5 text-teal-700" />
+            <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-900 flex items-center justify-center">
+              <Sparkles className="w-3.5 h-3.5 text-amber-700" />
             </div>
             <div>
               <h3 className="font-bold text-sm text-stone-900 leading-tight">Donation Alert</h3>
-              <span className="text-[10px] text-stone-500">Notifikasi Pop-up Siaran</span>
+              <span className="text-[10px] text-stone-600">Notifikasi Pop-up Siaran</span>
             </div>
           </div>
 
@@ -281,13 +282,13 @@ export function WidgetInspector({
             onClick={() => onUpdateAlertConfig({ enabled: !isEnabled })}
             className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
               isEnabled
-                ? 'bg-teal-50 border-teal-300 text-teal-800 hover:bg-teal-100'
-                : 'bg-stone-100 border-stone-200 text-stone-500 hover:bg-stone-200'
+                ? 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100'
+                : 'bg-stone-100 border-stone-200 text-stone-600 hover:bg-stone-200'
             }`}
           >
             <span
               className={`w-2 h-2 rounded-full ${
-                isEnabled ? 'bg-teal-600 animate-pulse' : 'bg-stone-400'
+                isEnabled ? 'bg-amber-600 animate-pulse' : 'bg-stone-400'
               }`}
             />
             <span>{isEnabled ? 'Tampil di OBS' : 'Disembunyikan'}</span>
@@ -352,7 +353,7 @@ export function WidgetInspector({
             {/* Duration Slider */}
             <div className="space-y-2 p-3 bg-stone-50 rounded-xl border border-stone-200">
               <div className="flex justify-between items-center text-xs">
-                <span className="font-bold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
+                <span className="font-bold uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-primary" />
                   <span>Durasi Tayang Alert</span>
                 </span>
@@ -360,6 +361,7 @@ export function WidgetInspector({
               </div>
               <input
                 type="range"
+                aria-label="Durasi alert dalam milidetik"
                 min="3000"
                 max="10000"
                 step="500"
@@ -367,7 +369,7 @@ export function WidgetInspector({
                 onChange={(e) => onUpdateAlertConfig({ durationMs: Number(e.target.value) })}
                 className="w-full accent-primary cursor-pointer"
               />
-              <div className="flex justify-between text-[10px] text-stone-400">
+              <div className="flex justify-between text-[10px] text-stone-600">
                 <span>3 detik (Cepat)</span>
                 <span>10 detik (Lama)</span>
               </div>
@@ -388,7 +390,7 @@ export function WidgetInspector({
 
             {/* Preset Theme Selection */}
             <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+              <label className="block text-xs font-bold uppercase tracking-wider text-stone-600">
                 Pilihan Tema Tampilan
               </label>
               <div className="grid grid-cols-1 gap-2">
@@ -420,7 +422,7 @@ export function WidgetInspector({
                           style={{ backgroundColor: preset.accentDefault }}
                         />
                       </div>
-                      <span className="text-[11px] text-stone-500 line-clamp-1 leading-normal">
+                      <span className="text-[11px] text-stone-600 line-clamp-1 leading-normal">
                         {preset.description}
                       </span>
                     </button>
@@ -431,7 +433,7 @@ export function WidgetInspector({
 
             {/* Color Palette Picker */}
             <div className="space-y-2 p-3 bg-stone-50 rounded-xl border border-stone-200">
-              <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
                 <Palette className="w-3.5 h-3.5 text-primary" />
                 <span>Warna Aksen Border & Sorotan</span>
               </label>
@@ -465,13 +467,13 @@ export function WidgetInspector({
             {/* Audio Chime Settings */}
             <div className="flex items-center justify-between p-3 rounded-xl bg-stone-50 border border-stone-200">
               <div className="flex items-center gap-2">
-                {soundEnabled ? <Volume2 className="w-4 h-4 text-primary" /> : <VolumeX className="w-4 h-4 text-stone-400" />}
+                {soundEnabled ? <Volume2 className="w-4 h-4 text-primary" /> : <VolumeX className="w-4 h-4 text-stone-600" />}
                 <span className="text-xs font-medium text-stone-700">Lonceng Suara Notifikasi</span>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={playAlertChime}
+                  onClick={()=>playAlertChime()}
                   className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-stone-200 text-stone-800 hover:bg-stone-300 transition-colors cursor-pointer"
                 >
                   Tes Suara
@@ -507,7 +509,7 @@ export function WidgetInspector({
 
             {/* Quick Amount Chips */}
             <div className="space-y-1.5">
-              <span className="text-[11px] text-stone-500 block font-semibold">Pilih Cepat Nominal Uji:</span>
+              <span className="text-[11px] text-stone-600 block font-semibold">Pilih Cepat Nominal Uji:</span>
               <div className="grid grid-cols-3 gap-1.5">
                 {[10000, 25000, 50000, 100000, 500000, 1000000].map((amt) => {
                   const isSelected = testAmount === amt;
@@ -531,7 +533,7 @@ export function WidgetInspector({
 
             {/* Quick Message Chips */}
             <div className="space-y-1.5">
-              <span className="text-[11px] text-stone-500 block font-semibold">Pilih Cepat Pesan Uji:</span>
+              <span className="text-[11px] text-stone-600 block font-semibold">Pilih Cepat Pesan Uji:</span>
               <div className="flex flex-wrap gap-1.5">
                 {[
                   'Semangat siarannya!',
@@ -555,7 +557,7 @@ export function WidgetInspector({
             <div className="space-y-2 text-xs pt-1">
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-stone-500 block mb-1 text-[11px]">Nama Donatur</label>
+                  <label className="text-stone-600 block mb-1 text-[11px]">Nama Donatur</label>
                   <input
                     type="text"
                     value={testDonor}
@@ -564,7 +566,7 @@ export function WidgetInspector({
                   />
                 </div>
                 <div>
-                  <label className="text-stone-500 block mb-1 text-[11px]">Nominal (Rp)</label>
+                  <label className="text-stone-600 block mb-1 text-[11px]">Nominal (Rp)</label>
                   <input
                     type="number"
                     value={testAmount}
@@ -574,7 +576,7 @@ export function WidgetInspector({
                 </div>
               </div>
               <div>
-                <label className="text-stone-500 block mb-1 text-[11px]">Pesan Apresiasi</label>
+                <label className="text-stone-600 block mb-1 text-[11px]">Pesan Apresiasi</label>
                 <input
                   type="text"
                   value={testMessage}
@@ -601,7 +603,7 @@ export function WidgetInspector({
 
             {/* Queue & Stress Testing Buttons */}
             <div className="space-y-1.5 pt-2 border-t border-stone-100">
-              <span className="text-[11px] text-stone-500 block font-semibold">Pengujian Lanjutan Antrean:</span>
+              <span className="text-[11px] text-stone-600 block font-semibold">Pengujian Lanjutan Antrean:</span>
               <Button
                 variant="outline"
                 size="sm"
@@ -617,9 +619,9 @@ export function WidgetInspector({
                   variant="outline"
                   size="sm"
                   onClick={onTriggerRapidStressTest}
-                  className="w-full text-xs justify-center border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 min-h-[38px] rounded-xl"
+                  className="w-full text-xs justify-center border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 min-h-[38px] rounded-xl"
                 >
-                  <Sparkles className="w-3.5 h-3.5 mr-1.5 text-indigo-600" />
+                  <Sparkles className="w-3.5 h-3.5 mr-1.5 text-amber-600" />
                   Uji 5 Alert Bertubi-tubi + Cek Deduplikasi
                 </Button>
               )}
@@ -629,9 +631,9 @@ export function WidgetInspector({
                   variant="outline"
                   size="sm"
                   onClick={onTriggerLongEmojiAlert}
-                  className="w-full text-xs justify-center border-teal-300 bg-teal-50 hover:bg-teal-100 text-teal-900 min-h-[38px] rounded-xl"
+                  className="w-full text-xs justify-center border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 min-h-[38px] rounded-xl"
                 >
-                  <Sparkles className="w-3.5 h-3.5 mr-1.5 text-teal-700" />
+                  <Sparkles className="w-3.5 h-3.5 mr-1.5 text-amber-700" />
                   Uji Pesan Panjang & Multi-byte Emoji
                 </Button>
               )}
@@ -680,12 +682,12 @@ export function WidgetInspector({
         {/* Header & Quick Active Toggle */}
         <div className="flex items-center justify-between pb-3 border-b border-stone-100">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center">
-              <Target className="w-3.5 h-3.5 text-indigo-700" />
+            <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
+              <Target className="w-3.5 h-3.5 text-amber-700" />
             </div>
             <div>
               <h3 className="font-bold text-sm text-stone-900 leading-tight">Target Donasi (Goal)</h3>
-              <span className="text-[10px] text-stone-500">Bilah Capaian Siaran</span>
+              <span className="text-[10px] text-stone-600">Bilah Capaian Siaran</span>
             </div>
           </div>
 
@@ -697,13 +699,13 @@ export function WidgetInspector({
             onClick={() => onUpdateGoalConfig({ enabled: !isEnabled })}
             className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
               isEnabled
-                ? 'bg-indigo-50 border-indigo-300 text-indigo-800 hover:bg-indigo-100'
-                : 'bg-stone-100 border-stone-200 text-stone-500 hover:bg-stone-200'
+                ? 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
+                : 'bg-stone-100 border-stone-200 text-stone-600 hover:bg-stone-200'
             }`}
           >
             <span
               className={`w-2 h-2 rounded-full ${
-                isEnabled ? 'bg-indigo-600 animate-pulse' : 'bg-stone-400'
+                isEnabled ? 'bg-amber-600 animate-pulse' : 'bg-stone-400'
               }`}
             />
             <span>{isEnabled ? 'Tampil di OBS' : 'Disembunyikan'}</span>
@@ -767,7 +769,7 @@ export function WidgetInspector({
 
             {/* Goal Title Input */}
             <div className="space-y-1.5 text-xs">
-              <label className="block font-bold uppercase tracking-wider text-stone-500">
+              <label className="block font-bold uppercase tracking-wider text-stone-600">
                 Judul Sasaran Siaran
               </label>
               <input
@@ -775,17 +777,17 @@ export function WidgetInspector({
                 value={goalConfig.label}
                 onChange={(e) => onUpdateGoalConfig({ label: e.target.value })}
                 placeholder="Contoh: Upgrade Mikrofon Siaran"
-                className="w-full bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 text-stone-900 focus:border-indigo-500 focus:outline-none"
+                className="w-full bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 text-stone-900 focus:border-amber-500 focus:outline-none"
               />
             </div>
 
             {/* Target Amount & Quick Presets */}
             <div className="space-y-2 text-xs">
               <div className="flex justify-between items-center">
-                <label className="font-bold uppercase tracking-wider text-stone-500">
+                <label className="font-bold uppercase tracking-wider text-stone-600">
                   Sasaran Target Nominal
                 </label>
-                <span className="font-mono text-indigo-700 font-bold">
+                <span className="font-mono text-amber-700 font-bold">
                   {formatCurrencyIDR(goalConfig.targetAmount)}
                 </span>
               </div>
@@ -794,12 +796,12 @@ export function WidgetInspector({
                 step="100000"
                 value={goalConfig.targetAmount}
                 onChange={(e) => onUpdateGoalConfig({ targetAmount: Number(e.target.value) })}
-                className="w-full bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 text-stone-900 font-mono focus:border-indigo-500 focus:outline-none"
+                className="w-full bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 text-stone-900 font-mono focus:border-amber-500 focus:outline-none"
               />
 
               {/* Quick Target Chips */}
               <div className="space-y-1.5 pt-1">
-                <span className="text-[11px] text-stone-500 block font-semibold">Pilih Cepat Sasaran:</span>
+                <span className="text-[11px] text-stone-600 block font-semibold">Pilih Cepat Sasaran:</span>
                 <div className="grid grid-cols-5 gap-1.5">
                   {[1000000, 2500000, 5000000, 10000000, 20000000].map((amt) => (
                     <button
@@ -828,13 +830,13 @@ export function WidgetInspector({
             <WidgetScaleControl
               currentScale={goalConfig.scale}
               currentSize={goalConfig.size}
-              accentColor={goalConfig.primaryColor || '#7459D8'}
+              accentColor={goalConfig.primaryColor || '#89501B'}
               onUpdateScale={(scale, size) => onUpdateGoalConfig({ scale, size })}
             />
 
             {/* Goal Variant Selection */}
             <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+              <label className="block text-xs font-bold uppercase tracking-wider text-stone-600">
                 Pilihan Gaya Tampilan Target
               </label>
               <div className="grid grid-cols-1 gap-2">
@@ -850,15 +852,15 @@ export function WidgetInspector({
                       }
                       className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                         isSelected
-                          ? 'border-indigo-500 bg-indigo-50/50 text-stone-900 shadow-2xs ring-1 ring-indigo-400'
+                          ? 'border-amber-500 bg-amber-50/50 text-stone-900 shadow-2xs ring-1 ring-amber-400'
                           : 'border-stone-200 bg-stone-50 text-stone-700 hover:border-stone-300'
                       }`}
                     >
                       <strong className="block text-xs font-bold text-stone-900 mb-0.5 flex items-center gap-1.5">
-                        {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-indigo-700" />}
+                        {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-amber-700" />}
                         <span>{preset.name}</span>
                       </strong>
-                      <span className="text-[11px] text-stone-500 line-clamp-1 leading-normal">
+                      <span className="text-[11px] text-stone-600 line-clamp-1 leading-normal">
                         {preset.description}
                       </span>
                     </button>
@@ -869,8 +871,8 @@ export function WidgetInspector({
 
             {/* Color Palette */}
             <div className="space-y-2 text-xs p-3 bg-stone-50 rounded-xl border border-stone-200">
-              <label className="block font-bold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
-                <Palette className="w-3.5 h-3.5 text-indigo-700" />
+              <label className="block font-bold uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
+                <Palette className="w-3.5 h-3.5 text-amber-700" />
                 <span>Warna Bilah Progres Sasaran</span>
               </label>
               <div className="flex flex-wrap gap-2.5 items-center">
@@ -883,7 +885,7 @@ export function WidgetInspector({
                     aria-label={`Pilih warna ${color.name}`}
                     className={`w-7 h-7 rounded-full border-2 transition-transform cursor-pointer ${
                       goalConfig.primaryColor === color.value
-                        ? 'scale-125 border-white ring-2 ring-indigo-600 shadow-xs'
+                        ? 'scale-125 border-white ring-2 ring-amber-600 shadow-xs'
                         : 'border-transparent hover:scale-110'
                     }`}
                     style={{ backgroundColor: color.value }}
@@ -907,28 +909,28 @@ export function WidgetInspector({
           <div className="space-y-3.5 pt-1">
             <div className="flex items-center justify-between pb-1 border-b border-stone-100">
               <label className="font-bold uppercase tracking-wider text-stone-700 text-xs flex items-center gap-1.5">
-                <Trophy className="w-3.5 h-3.5 text-indigo-700" />
+                <Trophy className="w-3.5 h-3.5 text-amber-700" />
                 <span>Simulasi Progres Donasi</span>
               </label>
-              <span className="font-mono text-xs font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">
+              <span className="font-mono text-xs font-extrabold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
                 {percentage}% Capaian
               </span>
             </div>
 
             <div className="space-y-1.5 text-xs">
-              <span className="text-[11px] text-stone-500 block">Terkumpul Saat Ini (Nominal Manual):</span>
+              <span className="text-[11px] text-stone-600 block">Terkumpul Saat Ini (Nominal Manual):</span>
               <input
                 type="number"
                 step="50000"
                 value={goalConfig.currentAmount}
                 onChange={(e) => onUpdateGoalConfig({ currentAmount: Number(e.target.value) })}
-                className="w-full bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 text-stone-900 font-mono focus:border-indigo-500 focus:outline-none"
+                className="w-full bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 text-stone-900 font-mono focus:border-amber-500 focus:outline-none"
               />
             </div>
 
             {/* Quick Increments */}
             <div className="space-y-1.5">
-              <span className="text-[11px] text-stone-500 block font-semibold">Tambah Nominal Cepat:</span>
+              <span className="text-[11px] text-stone-600 block font-semibold">Tambah Nominal Cepat:</span>
               <div className="grid grid-cols-4 gap-1.5">
                 {[50000, 100000, 250000, 500000].map((increment) => (
                   <button
@@ -942,7 +944,7 @@ export function WidgetInspector({
                         ),
                       })
                     }
-                    className="py-1.5 px-1.5 text-[11px] rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-semibold min-h-[36px] cursor-pointer"
+                    className="py-1.5 px-1.5 text-[11px] rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-semibold min-h-[36px] cursor-pointer"
                   >
                     +{increment >= 1000000 ? `${increment / 1000000} Jt` : `${increment / 1000} Rb`}
                   </button>
@@ -976,7 +978,7 @@ export function WidgetInspector({
                 onClick={() => onUpdateGoalConfig({ currentAmount: 0 })}
                 title="Reset progress ke nol"
                 aria-label="Reset progress ke nol"
-                className="p-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-500 hover:text-stone-900 transition-colors min-h-[38px] min-w-[38px] flex items-center justify-center cursor-pointer"
+                className="p-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 hover:text-stone-900 transition-colors min-h-[38px] min-w-[38px] flex items-center justify-center cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
               </button>
@@ -987,7 +989,7 @@ export function WidgetInspector({
     );
   }
 
-  // 3. INSPECTOR FOR CAMPAIGN QRIS CARD (BantuCharity In-Stream)
+  // 3. INSPECTOR FOR CAMPAIGN QRIS CARD (Cengkring In-Stream)
   if (selectedWidget.type === 'CAMPAIGN_QRIS') {
     const qrisConfig = selectedWidget.config;
     const isEnabled = qrisConfig.enabled;
@@ -1003,7 +1005,7 @@ export function WidgetInspector({
             </div>
             <div>
               <h3 className="font-bold text-sm text-stone-900 leading-tight">Campaign QRIS Card</h3>
-              <span className="text-[10px] text-stone-500">Promosi Kemanusiaan BantuCharity</span>
+              <span className="text-[10px] text-stone-600">Promosi Kemanusiaan Cengkring</span>
             </div>
           </div>
 
@@ -1015,7 +1017,7 @@ export function WidgetInspector({
             className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
               isEnabled
                 ? 'bg-rose-50 border-rose-300 text-rose-800 hover:bg-rose-100'
-                : 'bg-stone-100 border-stone-200 text-stone-500 hover:bg-stone-200'
+                : 'bg-stone-100 border-stone-200 text-stone-600 hover:bg-stone-200'
             }`}
           >
             <span
@@ -1071,7 +1073,7 @@ export function WidgetInspector({
         {inspectorTab === 'basic' && (
           <div className="space-y-3.5 pt-1 text-xs">
             <div className="space-y-1">
-              <label className="text-stone-500 font-semibold block">Judul Program Kemanusiaan</label>
+              <label className="text-stone-600 font-semibold block">Judul Program Kemanusiaan</label>
               <input
                 type="text"
                 value={qrisConfig.campaignTitle}
@@ -1082,7 +1084,7 @@ export function WidgetInspector({
 
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
-                <label className="text-stone-500 font-semibold block">Kategori Program</label>
+                <label className="text-stone-600 font-semibold block">Kategori Program</label>
                 <input
                   type="text"
                   value={qrisConfig.category}
@@ -1091,7 +1093,7 @@ export function WidgetInspector({
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-stone-500 font-semibold block">Penerima Manfaat</label>
+                <label className="text-stone-600 font-semibold block">Penerima Manfaat</label>
                 <input
                   type="text"
                   value={qrisConfig.beneficiary}
@@ -1117,13 +1119,13 @@ export function WidgetInspector({
             <WidgetScaleControl
               currentScale={qrisConfig.scale}
               currentSize={qrisConfig.size}
-              accentColor={qrisConfig.primaryColor || '#E8755B'}
+              accentColor={qrisConfig.primaryColor || '#914452'}
               onUpdateScale={(scale, size) => onUpdateQrisConfig && onUpdateQrisConfig({ scale, size })}
             />
 
             <ScreenAnchorSelector
               activePosition={qrisConfig.position || 'BOTTOM_LEFT'}
-              accentColor={qrisConfig.primaryColor || '#E8755B'}
+              accentColor={qrisConfig.primaryColor || '#914452'}
               onSelectPosition={(pos) => {
                 if (onUpdateQrisConfig) {
                   onUpdateQrisConfig({ position: pos });
@@ -1135,7 +1137,7 @@ export function WidgetInspector({
             />
 
             <div className="space-y-2 text-xs p-3 bg-stone-50 rounded-xl border border-stone-200">
-              <label className="block font-bold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
+              <label className="block font-bold uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
                 <Palette className="w-3.5 h-3.5 text-rose-600" />
                 <span>Warna Garis Aksen Widget</span>
               </label>
@@ -1174,7 +1176,7 @@ export function WidgetInspector({
             </div>
 
             <div className="space-y-1.5 text-xs">
-              <span className="text-[11px] text-stone-500 block">Terkumpul Saat Ini (Nominal Manual):</span>
+              <span className="text-[11px] text-stone-600 block">Terkumpul Saat Ini (Nominal Manual):</span>
               <input
                 type="number"
                 step="50000"
@@ -1185,7 +1187,7 @@ export function WidgetInspector({
             </div>
 
             <div className="space-y-1.5">
-              <span className="text-[11px] text-stone-500 block font-semibold">Tambah Donasi Cepat:</span>
+              <span className="text-[11px] text-stone-600 block font-semibold">Tambah Donasi Cepat:</span>
               <div className="grid grid-cols-4 gap-1.5">
                 {[50000, 100000, 250000, 500000].map((increment) => (
                   <button

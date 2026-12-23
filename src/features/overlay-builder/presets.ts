@@ -26,7 +26,7 @@ export const ALERT_PRESETS: AlertPreset[] = [
     name: 'Sunset Siaran',
     description: 'Estetika siaran malam bernuansa espresso hangat dengan aksen sunset iris.',
     containerClass: 'bg-[#1C1917] text-stone-100 border border-stone-700 shadow-xl rounded-2xl',
-    badgeClass: 'bg-stone-800 text-indigo-300 border-indigo-700/60',
+    badgeClass: 'bg-stone-800 text-amber-300 border-amber-700/60',
     accentDefault: '#4338CA',
     previewClass: 'from-[#1C1917] to-stone-900 text-white',
   },
@@ -84,11 +84,11 @@ export const GOAL_PRESETS: GoalPreset[] = [
 ];
 
 export const COLOR_PALETTES = [
-  { name: 'Teal Bantutip', value: '#0F766E' },
-  { name: 'Indigo Siaran', value: '#6366F1' },
-  { name: 'Rose Peduli', value: '#E11D48' },
+  { name: 'Teal', value: '#0F766E' },
+  { name: 'Perunggu', value: '#89501B' },
+  { name: 'Burgundi', value: '#914452' },
   { name: 'Emerald Segar', value: '#10B981' },
-  { name: 'Amber Hangat', value: '#F59E0B' },
+  { name: 'Madu', value: '#FFD05A' },
   { name: 'Cyan Elektrik', value: '#06B6D4' },
 ];
 

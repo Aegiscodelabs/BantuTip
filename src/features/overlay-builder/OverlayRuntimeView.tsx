@@ -1,5 +1,7 @@
 'use client';
 
+import { DemoAlertCard, previewDonation } from './DemoAlertCard';
+
 import * as React from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
@@ -164,10 +166,8 @@ export function OverlayRuntimeView({ streamerSlug }: OverlayRuntimeViewProps) {
         eventId: `obs-welcome-${Date.now()}`,
         streamerId: streamerSlug,
         type: 'PERSONAL',
-        donorName: 'Bantutip OBS System',
-        amount: 50000,
+        ...previewDonation,
         currency: 'IDR',
-        message: 'Notifikasi berhasil terhubung ke OBS Studio! Siap menerima donasi siaran.',
         createdAt: new Date().toISOString(),
         source: 'TEST',
       });
@@ -179,8 +179,8 @@ export function OverlayRuntimeView({ streamerSlug }: OverlayRuntimeViewProps) {
       const mockDonors = [
         { name: 'Kawan Baik ✨', amount: 25000, msg: 'Semangat live streaming-nya kak!' },
         { name: 'Sultan Dermawan 🔥', amount: 100000, msg: 'Mantap kontennya, terus berkarya!' },
-        { name: 'Sahabat Bantutip ☕', amount: 50000, msg: 'Traktir kopi buat streamer favorit!' },
-        { name: 'BantuCharity Supporter ❤️', amount: 200000, msg: 'Semoga target donasi tercapai hari ini!' },
+        { name: 'Sahabat Cengkring ☕', amount: 50000, msg: 'Traktir kopi buat streamer favorit!' },
+        { name: 'Pendukung aksi sosial ❤️', amount: 200000, msg: 'Semoga target donasi tercapai hari ini!' },
       ];
       let loopIdx = 0;
       loopInterval = setInterval(() => {
@@ -293,15 +293,16 @@ export function OverlayRuntimeView({ streamerSlug }: OverlayRuntimeViewProps) {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: -20 }}
                     transition={{ type: 'spring', damping: 20, stiffness: 200 }}
-                    className={`w-[440px] p-6 text-center space-y-3 shadow-2xl relative overflow-hidden ${activePreset.containerClass}`}
+                    className={currentAlert.eventId.startsWith('obs-welcome-') ? 'w-[640px]' : `w-[440px] p-6 text-center space-y-3 shadow-2xl relative overflow-hidden ${activePreset.containerClass}`}
                     style={{ borderColor: alertWidget.config.primaryColor }}
                   >
+                    {currentAlert.eventId.startsWith("obs-welcome-") ? <DemoAlertCard donorName={currentAlert.donorName} amount={currentAlert.amount} message={currentAlert.message ?? ""} /> : <>
                     <div className="flex items-center justify-center gap-1.5">
                       <span
                         className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold ${activePreset.badgeClass}`}
                       >
                         <Sparkles className="w-3.5 h-3.5" />
-                        <span>Apresiasi Masuk</span>
+                        <span>{currentAlert.source === "TEST" ? "DONASI DEMO" : "Apresiasi Masuk"}</span>
                       </span>
                     </div>
 
@@ -322,7 +323,7 @@ export function OverlayRuntimeView({ streamerSlug }: OverlayRuntimeViewProps) {
 
                     {currentAlert.message && (
                       <div className="mt-2 text-xs italic text-stone-800 bg-stone-100/90 rounded-xl p-3 border border-stone-200/80 flex items-start justify-center gap-1.5">
-                        <MessageSquare className="w-3.5 h-3.5 text-stone-500 flex-shrink-0 mt-0.5" />
+                        <MessageSquare className="w-3.5 h-3.5 text-stone-600 flex-shrink-0 mt-0.5" />
                         <span className="break-words line-clamp-3">
                           &ldquo;{sanitizeDonorText(currentAlert.message)}&rdquo;
                         </span>
@@ -342,6 +343,7 @@ export function OverlayRuntimeView({ streamerSlug }: OverlayRuntimeViewProps) {
                         style={{ backgroundColor: alertWidget.config.primaryColor }}
                       />
                     </div>
+                    </>}
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -376,7 +378,7 @@ export function OverlayRuntimeView({ streamerSlug }: OverlayRuntimeViewProps) {
           </div>
         )}
 
-        {/* 3. Campaign QRIS Card Area (BantuCharity In-Stream Promotion) */}
+        {/* 3. Campaign QRIS Card Area (Cengkring In-Stream Promotion) */}
         {qrisWidget && qrisWidget.type === 'CAMPAIGN_QRIS' && (
           <div
             className="pointer-events-none origin-center z-20"

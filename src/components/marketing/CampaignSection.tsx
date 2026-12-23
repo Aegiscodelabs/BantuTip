@@ -85,7 +85,7 @@ export function CampaignSection() {
 
             <div className="pt-2">
               <Link
-                href="/charity"
+                href="/charity/air-bersih-untuk-sumba"
                 className="inline-flex items-center justify-center min-h-[46px] px-6 py-2.5 rounded-xl bg-charity text-white font-bold text-sm hover:bg-charity-hover transition-colors shadow-xs"
               >
                 <span>Jelajahi Misi BantuCharity</span>
@@ -243,14 +243,14 @@ export function CampaignSection() {
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
-                href="/streamer"
+                href="/streamers/rakalive"
                 className="inline-flex items-center justify-center min-h-[46px] px-6 py-2.5 rounded-xl bg-streamer text-white font-bold text-sm hover:bg-streamer-hover transition-colors shadow-xs"
               >
                 <span>Pelajari Fitur BantuStreamer</span>
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Link>
               <Link
-                href="/overlay/demo/customize"
+                href="/app/streamer/obs"
                 className="inline-flex items-center justify-center min-h-[46px] px-6 py-2.5 rounded-xl bg-white text-stone-900 border border-stone-300 font-bold text-sm hover:bg-stone-50 transition-colors shadow-xs"
               >
                 <span>Coba Kustomisasi OBS</span>
