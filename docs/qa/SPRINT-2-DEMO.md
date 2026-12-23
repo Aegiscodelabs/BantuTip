@@ -1,6 +1,6 @@
 # Demo frontend Sprint 2
 
-Di worktree `bantutip-slicing`, jalankan `npm install` lalu `node node_modules/next/dist/bin/next dev -p 3023`. Buka `http://localhost:3023/login`, pilih **Isi data contoh**, lalu **Masuk**.
+Di direktori utama, jalankan `npm ci` saat pertama kali memasang dependensi, lalu `npm run dev`. Buka `http://localhost:3000/login`, pilih **Isi data contoh**, lalu **Masuk**. Untuk membandingkan dengan port 3023, jalankan server pembanding dari worktree terpisah.
 
 1. Di dashboard, pilih **Lengkapi payout**. Simpan profil RakaLive, isi nama contoh **Raka Pratama**, pilih BCA dan masukkan empat digit **4831**. Pilih **Periksa tujuan · simulasi**, tinjau data, dan kirim.
 2. Pilih **Buat link dukungan**. Buka link `/streamers/rakalive` lewat dashboard. **Tampilkan QR** menghasilkan QR yang membuka link profil ini. Saldo masih terkunci saat verifikasi akhir menunggu. Di **Pengaturan payout**, pilih **Simulasikan nama cocok** untuk membuka penarikan, atau pilih hasil tidak cocok untuk menguji pengiriman ulang.
@@ -30,7 +30,7 @@ Klik badge pendukung untuk melihat level dan rentang tier. Level 0–100 mengiku
 
 ## Cengkring dan konsol Subathon
 
-Jalankan `npm run dev -- --port 3023`. Di /login pilih Isi data contoh, lalu Masuk. Selesaikan onboarding sebelum mengaktifkan link dan mengunduh QR profil. Gunakan tab dalam profil browser dan origin yang sama untuk simulasi lintas halaman. Data lama dipertahankan. Profil browser baru menampilkan Bima Rp400.000, Citra Rp225.000 dan Aruna Rp125.000.
+Di /login pilih Isi data contoh, lalu Masuk. Selesaikan onboarding sebelum mengaktifkan link dan mengunduh QR profil. Gunakan tab dalam profil browser dan origin yang sama untuk simulasi lintas halaman. Data lama dipertahankan. Profil browser baru menampilkan Bima Rp400.000, Citra Rp225.000 dan Aruna Rp125.000.
 
 Buka /app/streamer/subathon dari menu Siaran. Atur menit awal, batas waktu tersisa (maksimal 12 jam), tarif, dan detik tambahan. Mulai sesi mengaktifkan widget timer. Dukungan berhasil saat timer berjalan dan widget terlihat menambah waktu per kelipatan utuh dalam satu transaksi. Uji nominal dan Uji Alert hanya pratinjau. Lihat hasil di /app/streamer/obs dan /overlay/demo?mode=sprint2. Riwayat konsol memuat maksimal 20 penambahan otomatis per sesi. Simpan perubahan tata letak sebelum berpindah ke konsol.
 

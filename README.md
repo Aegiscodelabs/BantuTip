@@ -83,8 +83,10 @@ Aset Duo dari frame “BantuTip Official Logo — Final identity / Duo” di Bis
 
 ## Sesi dan rute demo
 
-Untuk Sprint 2, jalankan `node node_modules/next/dist/bin/next dev -p 3023`
-dan buka [Masuk sebagai Streamer](http://localhost:3023/login). Alur onboarding,
+Untuk Sprint 2, jalankan `npm run dev` dan buka [Masuk sebagai Streamer](http://localhost:3000/login).
+Jika port 3000 sudah digunakan Cengkring, gunakan server yang aktif.
+Jalankan satu server dev per direktori kerja. Server dev menggunakan `.next-dev`
+dan build produksi menggunakan `.next`. Alur onboarding,
 checkout, Studio, dan penarikan dijelaskan di [Demo Sprint 2](./docs/qa/SPRINT-2-DEMO.md).
 
 Buka /login?mode=classic untuk memilih Pendukung atau Streamer di demo sebelumnya. Sesi hanya
